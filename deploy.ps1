@@ -105,6 +105,7 @@ else {
     --exclude ".git/*" --exclude ".claude/*" --exclude "memory/*" `
     --exclude "_originais/*" `
     --exclude "*.py" --exclude "*.ps1" --exclude "*.sh" `
+    --exclude ".gitignore" --exclude "assets-map.tsv" `
     --exclude "README.md" --exclude ".gitattributes" --exclude "*.md" `
     --exclude "*.pdf" --exclude "Thumbs.db" --exclude "*/Thumbs.db" `
     @videoExclude @fachadaExclude `
