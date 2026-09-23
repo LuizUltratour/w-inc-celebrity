@@ -1,4 +1,4 @@
-# Trechos para colar no 3DVista — Veridian Patamares
+# Trechos para colar no 3DVista — Aflora Marista
 
 Copie daqui. Cada bloco é independente.
 
@@ -9,7 +9,7 @@ Copie daqui. Cada bloco é independente.
 ```js
 (function(){
   var s = document.createElement('script');
-  s.src = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/kahhu/veridian-patamares/ferramentas/galeria/inject.js?v=' + Date.now();
+  s.src = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/inject.js?v=' + Date.now();
   document.head.appendChild(s);
 })();
 ```
@@ -58,6 +58,11 @@ AbrirGaleriaVideos(0);
 
 ## 3. Fachada interativa — cole na **action** do hotspot/botão
 
+> ⚠️ **Ainda não vale para o Aflora.** `fachada-interativa.html` continua com os
+> recortes da torre do projeto anterior e com o mapa de pavimentos antigo; por isso
+> está fora do deploy (`./deploy.ps1 -WithFachada` para forçar). Os blocos abaixo
+> ficam aqui como referência da API para quando ela for remontada.
+
 > Tem de ser numa *action* do 3DVista, onde `this` é o player. É por `this` que o
 > script acha o `setMediaByIndex` para trocar o panorama sem recarregar o tour.
 
@@ -95,23 +100,28 @@ AbrirFachada(this, null, null);
 
 ## 4. Período do dia (diurno / entardecer / noturno)
 
+> ⚠️ Esta lógica só vale junto com a fachada interativa, e o deslocamento de período
+> assume o tour montado em **trincas consecutivas** (diurno · entardecer · noturno),
+> como era no projeto anterior. Confirme o mapa de índices do tour do Aflora (bloco 5)
+> antes de usar.
+
 Na maioria dos casos **não precisa fazer nada**: o script lê o panorama atual e soma
 sozinho o deslocamento (diurno +0, entardecer +1, noturno +2) ao pavimento escolhido.
 
 > A URL do tour **não muda** — isso é esperado. Só significa que o `setMediaByIndex`
 > funcionou e não precisamos do `?media-index=`. Não serve para saber se o período foi
-> aplicado; use o `VeridianPeriodo()` abaixo.
+> aplicado; use o `AfloraPeriodo()` abaixo.
 
 Para conferir o que ele está detectando, cole numa action de teste:
 
 ```js
-alert(JSON.stringify(VeridianPeriodo()));
+alert(JSON.stringify(AfloraPeriodo()));
 ```
 
 Se precisar de mais detalhe (para me mandar), use:
 
 ```js
-alert(VeridianDebug());
+alert(AfloraDebug());
 ```
 
 Se aparecer `"detectou":false`, o tour não expõe o índice atual. Nesse caso, cole uma
@@ -120,25 +130,25 @@ linha em cada botão do menu de período:
 Botão **Diurno**:
 
 ```js
-VeridianPeriodo(0);
+AfloraPeriodo(0);
 ```
 
 Botão **Entardecer**:
 
 ```js
-VeridianPeriodo(1);
+AfloraPeriodo(1);
 ```
 
 Botão **Noturno**:
 
 ```js
-VeridianPeriodo(2);
+AfloraPeriodo(2);
 ```
 
 Voltar para a detecção automática:
 
 ```js
-VeridianPeriodo(null);
+AfloraPeriodo(null);
 ```
 
 ---

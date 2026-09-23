@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vídeo — Veridian Patamares</title>
+  <title>Vídeo — Aflora Marista</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -11,13 +11,14 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      /* Veridian Patamares · Kahhu — tema off-white + petróleo */
-      --bg:            #F6EFE2;   /* off-white */
-      --dark:          #0B4F59;   /* petróleo Veridian */
-      --border:        rgba(11,79,89,0.14);
-      --border-strong: rgba(11,79,89,0.30);
-      --accent:        #0B4F59;
-      --video-bg:      #052E34;   /* petróleo escuro — palco do vídeo */
+      /* Aflora Marista · UP Incorporadora — verde profundo + sálvia */
+      --bg:            #212D25;   /* verde Aflora — cor primária */
+      --dark:          #EFEEE6;   /* texto areia clara */
+      --border:        rgba(153,151,131,0.22);
+      --border-strong: rgba(153,151,131,0.45);
+      --accent:        #999783;   /* sálvia — cor secundária */
+      --accent-ink:    #1A231D;
+      --video-bg:      #161E18;   /* palco do vídeo */
       --font-serif:    'Cormorant Garamond', Georgia, serif;
       --font-sans:     'Inter', system-ui, sans-serif;
       --ease:          cubic-bezier(0.4, 0, 0.2, 1);
@@ -35,15 +36,32 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      background: var(--bg);
+      background: var(--bg) url('assets/brand/bg.webp') center / cover no-repeat;
+      position: relative;
+      z-index: 1;
     }
+
+    /* grafismos animados colados nos cantos (decorativos) */
+    .graf {
+      position: fixed;
+      width: clamp(78px, 9vw, 150px);
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      z-index: 40;
+      opacity: 0.9;
+    }
+    #graf-tl { top: 0; left: 0; }
+    #graf-br { bottom: 0; right: 0; }
+    @media (max-width: 600px) { .graf { width: 68px; opacity: 0.75; } }
 
     /* ── HEADER ── */
     #vg-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 24px;
+      /* folga à esquerda para o grafismo do canto */
+      padding: 14px 24px 14px clamp(92px, 10vw, 168px);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
       gap: 12px;
@@ -52,13 +70,13 @@
       display: flex;
       flex-direction: column;
       line-height: 1.1;
+      gap: 6px;
     }
-    #vg-brand .b-name {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+    #vg-logo, #vg-logo-static { height: 44px; width: auto; display: block; }
+    #vg-logo-static { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #vg-logo { display: none; }
+      #vg-logo-static { display: block; }
     }
     #vg-brand .b-sub {
       font-size: 9.5px;
@@ -80,7 +98,7 @@
       transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
       flex-shrink: 0;
     }
-    #btn-close:hover { background: var(--dark); color: var(--bg); border-color: var(--dark); }
+    #btn-close:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
     /* ── STAGE ── */
     #vg-stage {
@@ -122,8 +140,8 @@
     }
 
     @media (max-width: 600px) {
-      #vg-header { padding: 10px 14px; }
-      #vg-brand .b-name { font-size: 17px; }
+      #vg-header { padding: 10px 14px 10px 86px; }
+      #vg-logo, #vg-logo-static { height: 34px; }
       #vg-stage { padding: 0; }
     }
 
@@ -142,10 +160,15 @@
 </head>
 <body>
 
+<!-- Grafismos animados encostados nos cantos (decorativos) -->
+<img class="graf" id="graf-tl" src="assets/brand/graf-superior-esquerdo.webp" alt="" aria-hidden="true">
+<img class="graf" id="graf-br" src="assets/brand/graf-inferior-direito.webp" alt="" aria-hidden="true">
+
 <div id="vg-root">
   <header id="vg-header">
     <div id="vg-brand">
-      <span class="b-name">Veridian</span>
+      <img id="vg-logo"        src="assets/brand/logo-animada.webp" alt="Aflora Marista by UP">
+      <img id="vg-logo-static" src="assets/brand/logo.webp" alt="Aflora Marista by UP">
       <span class="b-sub">Teaser de Lançamento</span>
     </div>
     <button id="btn-close" title="Fechar" aria-label="Fechar">
@@ -157,7 +180,7 @@
 
   <div id="vg-stage">
     <video id="vg-player"
-           src="assets/video/teaser-veridian.mp4"
+           src="assets/video/teaser-aflora.mp4"
            autoplay playsinline controls
            preload="auto">
     </video>

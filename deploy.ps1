@@ -1,10 +1,12 @@
 <#
-  deploy.ps1 — Deploy da galeria Veridian Patamares (Kahhu) para o AWS S3.
+  deploy.ps1 — Deploy da galeria Aflora Marista (UP Incorporadora) para o AWS S3.
 
   Uso:
     ./deploy.ps1             # sync completo + cache-control no HTML/JS
     ./deploy.ps1 -QuickHtml  # atualiza só index.html e inject.js (rápido)
     ./deploy.ps1 -WithVideo  # inclui o vídeo teaser no sync (arquivo grande)
+    ./deploy.ps1 -WithFachada # inclui a fachada interativa (ver README: ainda
+                              # carrega os assets do projeto anterior)
 
   Pré-requisitos (uma única vez):
     1. AWS CLI instalado  -> https://aws.amazon.com/cli/
@@ -13,11 +15,12 @@
 
 param(
   [switch]$QuickHtml,
-  [switch]$WithVideo
+  [switch]$WithVideo,
+  [switch]$WithFachada
 )
 
 $ErrorActionPreference = 'Stop'
-$Bucket = 's3://skylineip/Tour Virtual/kahhu/veridian-patamares/ferramentas/galeria'
+$Bucket = 's3://skylineip/Tour Virtual/up-inc/aflora-marista/ferramentas'
 $NoCache = 'no-cache,no-store,must-revalidate'
 
 # Garante que o script roda a partir da pasta do projeto
@@ -86,12 +89,25 @@ else {
     Write-Host 'Sync completo para o S3 (sem o video)...' -ForegroundColor Green
   }
 
+  # A fachada interativa ainda esta com os assets do projeto ANTERIOR (torre
+  # diferente) e com o mapeamento de pavimentos antigo. Fica fora do sync ate
+  # ser remontada — use -WithFachada quando ela estiver pronta.
+  $fachadaExclude = @(
+    '--exclude', 'fachada-interativa.html',
+    '--exclude', 'assets/fachada-interativa-assets/*'
+  )
+  if ($WithFachada) {
+    Write-Host 'Incluindo a fachada interativa no sync...' -ForegroundColor Yellow
+    $fachadaExclude = @()
+  }
+
   aws s3 sync . "$Bucket/" `
     --exclude ".git/*" --exclude ".claude/*" --exclude "memory/*" `
-    --exclude "*.py" --exclude "*.ps1" `
+    --exclude "_originais/*" `
+    --exclude "*.py" --exclude "*.ps1" --exclude "*.sh" `
     --exclude "README.md" --exclude ".gitattributes" --exclude "*.md" `
     --exclude "*.pdf" --exclude "Thumbs.db" --exclude "*/Thumbs.db" `
-    @videoExclude `
+    @videoExclude @fachadaExclude `
     --delete
 
   # HTML/JS precisam de cache-control para o 3DVista nunca servir versao cacheada
@@ -99,8 +115,8 @@ else {
   Copy-Html 'index.html'
   Copy-Html 'inject.js'
   Copy-Html 'video-gallery.html'
-  Copy-Html 'fachada-interativa.html'
+  if ($WithFachada) { Copy-Html 'fachada-interativa.html' }
 }
 
 Write-Host 'Deploy concluido.' -ForegroundColor Green
-Write-Host "Base: https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/kahhu/veridian-patamares/ferramentas/galeria/" -ForegroundColor DarkGray
+Write-Host "Base: https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/" -ForegroundColor DarkGray

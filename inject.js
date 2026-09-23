@@ -1,7 +1,7 @@
 (function (w, d) {
   'use strict';
 
-  var BASE = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/kahhu/veridian-patamares/ferramentas/galeria/';
+  var BASE = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/';
   var GALLERY_URL       = BASE + 'index.html';
   var VIDEO_GALLERY_URL = BASE + 'video-gallery.html';
   var FACHADA_URL       = BASE + 'fachada-interativa.html';
@@ -94,7 +94,7 @@
 
   // 0 = diurno · 1 = entardecer · 2 = noturno
   function _period() {
-    var forced = w.VERIDIAN_PERIODO;
+    var forced = w.AFLORA_PERIODO;
     if (forced === 0 || forced === 1 || forced === 2) return forced;   // definido na action
     var pr = _periodOf(_currentIndex().i);
     return pr == null ? 0 : pr;                                        // na dúvida, diurno
@@ -200,27 +200,27 @@
   };
 
   // ── Período: diagnóstico e override ───────────────────────────
-  // VeridianPeriodo()      → o que o script está detectando agora (para conferir)
-  // VeridianPeriodo(0|1|2) → força diurno | entardecer | noturno
-  // VeridianPeriodo(null)  → volta para a detecção automática
+  // AfloraPeriodo()      → o que o script está detectando agora (para conferir)
+  // AfloraPeriodo(0|1|2) → força diurno | entardecer | noturno
+  // AfloraPeriodo(null)  → volta para a detecção automática
   var NOMES = ['diurno', 'entardecer', 'noturno'];
-  w.VeridianPeriodo = function (p) {
-    if (p === 0 || p === 1 || p === 2) { w.VERIDIAN_PERIODO = p; return NOMES[p]; }
-    if (p === null) { w.VERIDIAN_PERIODO = undefined; }
+  w.AfloraPeriodo = function (p) {
+    if (p === 0 || p === 1 || p === 2) { w.AFLORA_PERIODO = p; return NOMES[p]; }
+    if (p === null) { w.AFLORA_PERIODO = undefined; }
     var c = _currentIndex(), pr = _period();
     return {
       indiceAtual: c.i,
       via: c.via,
       periodo: pr,
       nome: NOMES[pr],
-      forcado: (w.VERIDIAN_PERIODO === 0 || w.VERIDIAN_PERIODO === 1 || w.VERIDIAN_PERIODO === 2),
+      forcado: (w.AFLORA_PERIODO === 0 || w.AFLORA_PERIODO === 1 || w.AFLORA_PERIODO === 2),
       detectou: c.i !== null
     };
   };
 
-  // VeridianDebug() → texto com o que o tour expõe. Se a detecção falhar,
+  // AfloraDebug() → texto com o que o tour expõe. Se a detecção falhar,
   // rode isso e mande o resultado: dá para ver qual API o projeto oferece.
-  w.VeridianDebug = function () {
+  w.AfloraDebug = function () {
     var p = _player(), out = [], k, pl, lists;
     out.push('player encontrado: ' + (p ? 'sim' : 'NAO'));
     if (p) {

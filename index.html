@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galeria — Veridian Patamares</title>
+  <title>Galeria — Aflora Marista</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -11,19 +11,23 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      /* Veridian Patamares · Kahhu — tema off-white + petróleo.
-         --bg = off-white (F6EFE2) · --dark = petróleo (0B4F59) · --accent = petróleo */
-      --bg: #F6EFE2;            /* off-white — fundo principal */
-      --surface: #EBE1CE;       /* superfície de card (skeleton) */
-      --surface-2: #DFD2B9;     /* superfície elevada / hover */
-      --dark: #0B4F59;          /* foreground / texto principal (petróleo Veridian) */
-      --text-soft: rgba(11,79,89,0.55);
-      --border: rgba(11,79,89,0.14);
-      --border-strong: rgba(11,79,89,0.30);
-      --accent: #0B4F59;        /* petróleo — destaque / estado ativo */
-      --accent-soft: rgba(11,79,89,0.09);
-      --dark-bg: #052E34;       /* petróleo escuro — backdrop do lightbox */
+      /* Aflora Marista · UP Incorporadora — tema verde-escuro + sálvia.
+         --bg = verde Aflora (212D25) · --accent = sálvia (999783) */
+      --bg: #212D25;            /* verde profundo — cor primária */
+      --bg-2: #1A231D;          /* verde mais escuro — palco do lightbox */
+      --surface: #2B382F;       /* superfície de card (skeleton) */
+      --surface-2: #35443A;     /* superfície elevada / hover */
+      --dark: #EFEEE6;          /* foreground / texto principal (areia clara) */
+      --text-soft: rgba(239,238,230,0.55);
+      --border: rgba(153,151,131,0.22);
+      --border-strong: rgba(153,151,131,0.45);
+      --accent: #999783;        /* sálvia — cor secundária / estado ativo */
+      --accent-ink: #1A231D;    /* texto sobre o sálvia */
+      --accent-soft: rgba(153,151,131,0.14);
+      --dark-bg: #161E18;       /* backdrop do lightbox */
       --white: #FFFFFF;
+      --plan-paper: #FBFAF6;    /* papel das plantas (desenho precisa de fundo claro) */
+      --plan-ink: #212D25;
       --font-serif: 'Cormorant Garamond', Georgia, serif;
       --font-sans: 'Inter', system-ui, sans-serif;
       --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -43,17 +47,54 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      background: var(--bg);
+      background: var(--bg) url('assets/brand/bg.webp') center / cover no-repeat;
+      position: relative;
+      z-index: 1;
     }
+
+    /* ── GRAFISMOS ANIMADOS (cantos, sempre colados nas bordas) ──
+       Decorativos: ficam acima do conteúdo mas não capturam clique. */
+    .graf {
+      position: fixed;
+      width: clamp(78px, 9vw, 150px);
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      z-index: 40;
+      opacity: 0.9;
+    }
+    #graf-tl { top: 0; left: 0; }
+    #graf-br { bottom: 0; right: 0; }
+    @media (max-width: 600px) { .graf { width: 68px; opacity: 0.75; } }
 
     /* ── HEADER ── */
     #g-header {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      padding: 12px 24px;
+      justify-content: space-between;
+      gap: 16px;
+      /* a folga à esquerda abre espaço para o grafismo do canto */
+      padding: 14px 24px 14px clamp(92px, 10vw, 168px);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+    }
+
+    #g-logo, #g-logo-static {
+      height: 50px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+    /* o animado é o padrão; o estático entra quando o visitante pediu
+       menos movimento (aí a animação de escrita do logo não roda). */
+    #g-logo-static { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #g-logo { display: none; }
+      #g-logo-static { display: block; }
+    }
+    @media (max-width: 600px) {
+      #g-header { padding-left: 86px; padding-right: 14px; }
+      #g-logo, #g-logo-static { height: 34px; }
     }
 
     #btn-close {
@@ -103,7 +144,7 @@
       transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.15s var(--ease);
     }
     .f-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .f-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); box-shadow: 0 4px 14px rgba(11,79,89,0.28); }
+    .f-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
     .f-btn:active { transform: scale(0.97); }
 
     /* Sub-filter */
@@ -141,7 +182,7 @@
       transition: opacity 0.2s, border-color 0.2s, background 0.2s, color 0.2s;
     }
     .sf-btn:hover { opacity: 1; border-color: var(--border-strong); }
-    .sf-btn.active { background: var(--accent); color: var(--white); border-color: var(--accent); opacity: 1; }
+    .sf-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); opacity: 1; }
 
     /* ── GALLERY SCROLL ── */
     #g-scroll {
@@ -225,7 +266,7 @@
       position: absolute;
       bottom: 0; left: 0; right: 0;
       padding: 32px 14px 13px;
-      background: linear-gradient(to top, rgba(4,36,41,0.92) 0%, rgba(4,36,41,0.52) 58%, transparent 100%);
+      background: linear-gradient(to top, rgba(20,28,22,0.94) 0%, rgba(20,28,22,0.55) 58%, transparent 100%);
       color: #FFFFFF;
       opacity: 0;
       transition: opacity 0.35s ease;
@@ -242,11 +283,11 @@
       text-shadow: 0 1px 6px rgba(0,0,0,0.8);
     }
     .card-sub {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 400;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      opacity: 0.75;
+      /* sem uppercase: as legendas trazem "m²", que viraria "M²" */
+      letter-spacing: 0.07em;
+      opacity: 0.78;
       margin-top: 4px;
       text-shadow: 0 1px 4px rgba(0,0,0,0.7);
     }
@@ -261,14 +302,14 @@
       opacity: 0;
       transform: scale(0.75);
       transition: opacity 0.25s var(--ease), transform 0.3s var(--spring);
-      color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(11,79,89,0.40);
+      color: var(--accent-ink);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
       z-index: 2;
     }
     .g-card.loaded:hover .card-zoom { opacity: 1; transform: scale(1); }
 
     /* Plant card */
-    .g-card.is-plant { background: var(--white); }
+    .g-card.is-plant { background: var(--plan-paper); }
     .g-card.is-plant img { object-fit: contain; padding: 12px; }
     .g-card.is-plant::before {
       background: linear-gradient(
@@ -287,8 +328,8 @@
       cursor: default;
       display: flex;
       flex-direction: column;
-      background: var(--white);
-      color: #0B4F59;                 /* texto petróleo sobre card branco de plantas */
+      background: var(--plan-paper);
+      color: var(--plan-ink);        /* tinta escura sobre o papel claro das plantas */
       border: 1px solid rgba(0,0,0,0.10);
     }
     .g-card.cob-card:hover { transform: none; box-shadow: 0 6px 20px rgba(0,0,0,0.28); border-color: rgba(0,0,0,0.10); }
@@ -337,7 +378,7 @@
       display: inline-block;
       padding: 3px 11px;
       background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent-ink);
       font-size: 8.5px;
       font-weight: 600;
       letter-spacing: 0.14em;
@@ -366,6 +407,15 @@
       opacity: 0.45;
       margin-top: 4px;
     }
+    /* legenda do pavimento ativo — acompanha a aba selecionada */
+    .cob-note {
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: rgba(33,45,37,0.62);
+      margin-top: 6px;
+      min-height: 15px;
+    }
+    .cob-note:empty { display: none; }
 
     /* Floor tab switcher */
     .floor-tabs {
@@ -391,7 +441,7 @@
       white-space: nowrap;
       transition: background 0.22s var(--ease), color 0.22s var(--ease), opacity 0.22s;
     }
-    .floor-tab.active { background: var(--accent); color: #FFFFFF; opacity: 1; }
+    .floor-tab.active { background: var(--accent); color: var(--accent-ink); opacity: 1; }
 
     /* Floor image area */
     .cob-body {
@@ -446,7 +496,7 @@
       position: absolute;
       bottom: 14px; left: 14px;
       padding: 4px 12px;
-      background: rgba(5,46,52,0.82);
+      background: rgba(33,45,37,0.86);
       color: #FFFFFF;
       font-size: 9.5px;
       font-weight: 500;
@@ -461,7 +511,9 @@
       border-top: 1px solid rgba(0,0,0,0.10);
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
     .btn-see-both {
@@ -476,15 +528,15 @@
       font-size: 10.5px;
       font-weight: 500;
       letter-spacing: 0.06em;
-      color: #0B4F59;
+      color: var(--plan-ink);
       border-radius: 40px;
       transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease);
     }
-    .btn-see-both:hover { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .btn-see-both:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .cob-hint {
       font-size: 10px;
       letter-spacing: 0.05em;
-      color: rgba(11,79,89,0.5);
+      color: rgba(33,45,37,0.55);
       text-transform: uppercase;
     }
 
@@ -518,7 +570,7 @@
       z-index: 9000;
       display: flex;
       flex-direction: column;
-      background: rgba(4,36,41,0.985);
+      background: rgba(22,30,24,0.985);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s ease;
@@ -542,11 +594,10 @@
       letter-spacing: 0.02em;
     }
     #lb-sub {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.07em;   /* idem .card-sub: preserva o "m²" minúsculo */
+      color: rgba(255,255,255,0.45);
       margin-top: 4px;
     }
     #lb-counter {
@@ -566,7 +617,7 @@
       transition: background 0.22s, border-color 0.22s;
       flex-shrink: 0;
     }
-    #lb-close:hover { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    #lb-close:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
     #lb-body {
       flex: 1;
@@ -585,38 +636,183 @@
       display: block;
     }
 
-    /* Dual floor lightbox */
-    #lb-dual {
+    /* ── SOBREPOSIÇÃO DE PLANTAS (overlay comparator) ──
+       As duas plantas ocupam exatamente a mesma caixa com object-fit:contain.
+       Como os arquivos saem do mesmo enquadramento, ficam em registro. */
+    #lb-ov {
       display: none;
-      gap: 24px;
+      flex-direction: column;
+      gap: 10px;
       width: 100%;
       height: 100%;
+      min-height: 0;
+    }
+    #lb-ov.show { display: flex; }
+    /* sem setas na sobreposição — o quadro aproveita a largura toda */
+    #lb-body.is-overlay { padding: 10px 20px; }
+    @media (max-width: 600px) { #lb-body.is-overlay { padding: 6px 8px; } }
+
+    #ov-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
-    #lb-dual.show { display: flex; }
-    .dual-col {
-      flex: 1;
+    #ov-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--plan-paper);
+      border-radius: 10px;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      will-change: transform;
+    }
+    #ov-frame.dragging { cursor: grabbing; }
+    #ov-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    #ov-b-clip {
+      position: absolute;
+      inset: 0;
+      will-change: clip-path;
+    }
+    #ov-b { transition: opacity 0.22s var(--ease); }
+
+    /* alça da cortina */
+    #ov-handle {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      transform: translateX(-1px);
+      display: none;
+      z-index: 3;
+    }
+    #lb-ov.wipe #ov-handle { display: block; }
+    #ov-handle::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 38px; height: 38px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.45);
+    }
+    #ov-handle::before {
+      content: '⇄';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      font-size: 15px;
+      color: var(--accent-ink);
+    }
+
+    /* selos de identificação dentro do quadro */
+    .ov-tag {
+      position: absolute;
+      bottom: 12px;
+      padding: 4px 12px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 40px;
+      background: rgba(33,45,37,0.86);
+      color: var(--dark);
+      z-index: 4;
+      pointer-events: none;
+    }
+    #ov-tag-a { left: 12px; }
+    #ov-tag-b { right: 12px; background: var(--accent); color: var(--accent-ink); }
+
+    /* barra de controles */
+    #ov-bar {
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(33,45,37,0.55);
+    }
+    .ov-row {
+      display: flex;
       align-items: center;
-      gap: 10px;
-      height: 100%;
-      min-width: 0;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .dual-lbl {
-      font-size: 10px;
+    .ov-lbl {
+      font-size: 9px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
-      flex-shrink: 0;
+      color: var(--text-soft);
+      min-width: 78px;
     }
-    .dual-col img {
+    .ov-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ov-chip {
+      padding: 5px 13px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--dark);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      border-radius: 40px;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: background 0.2s, color 0.2s, opacity 0.2s, border-color 0.2s;
+    }
+    .ov-chip:hover { opacity: 1; border-color: var(--accent); }
+    .ov-chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); opacity: 1; }
+    .ov-chip:disabled { opacity: 0.2; cursor: default; }
+
+    .ov-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--dark);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .ov-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .ov-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    #ov-range {
       flex: 1;
-      max-width: 100%;
-      min-height: 0;
-      object-fit: contain;
+      min-width: 120px;
+      accent-color: var(--accent);
+      height: 22px;
+      cursor: pointer;
+    }
+    #ov-val {
+      font-size: 10.5px;
+      color: var(--text-soft);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Nav arrows */
@@ -754,16 +950,18 @@
       /* arrows float over image on mobile */
       #lb-prev, #lb-next {
         width: 38px; height: 38px;
-        background: rgba(4,36,41,0.6);
+        background: rgba(22,30,24,0.62);
         border-color: transparent;
       }
       #lb-prev { left: 8px; }
       #lb-next { right: 8px; }
 
-      /* dual view stacks vertically on mobile */
-      #lb-dual { flex-direction: column; gap: 12px; padding: 12px; }
-      .dual-col { height: auto; flex: none; width: 100%; }
-      .dual-col img { max-height: 35vh; }
+      /* sobreposição em tela pequena: controles compactos */
+      #lb-ov { gap: 8px; padding: 8px; }
+      #ov-bar { padding: 8px; gap: 7px; }
+      .ov-lbl { min-width: 100%; }
+      .ov-chip { padding: 6px 11px; font-size: 10px; }
+      #ov-range { min-width: 100px; }
 
       #lb-foot { padding: 8px 14px; }
       #lb-notice { font-size: 9.5px; padding: 4px 14px; }
@@ -827,10 +1025,16 @@
 </head>
 <body>
 
+<!-- Grafismos animados encostados nos cantos (decorativos) -->
+<img class="graf" id="graf-tl" src="assets/brand/graf-superior-esquerdo.webp" alt="" aria-hidden="true">
+<img class="graf" id="graf-br" src="assets/brand/graf-inferior-direito.webp" alt="" aria-hidden="true">
+
 <div id="g-root">
 
   <!-- Header -->
   <header id="g-header">
+    <img id="g-logo"        src="assets/brand/logo-animada.webp" alt="Aflora Marista by UP">
+    <img id="g-logo-static" src="assets/brand/logo.webp" alt="Aflora Marista by UP">
     <button id="btn-close" title="Fechar galeria" aria-label="Fechar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16">
         <path d="M18 6L6 18M6 6l12 12"/>
@@ -879,14 +1083,34 @@
       </svg>
     </button>
     <img id="lb-img" src="" alt="">
-    <div id="lb-dual">
-      <div class="dual-col" id="dc-a">
-        <div class="dual-lbl"></div>
-        <img src="" alt="">
+
+    <!-- Ferramenta de sobreposição de plantas -->
+    <div id="lb-ov">
+      <div id="ov-stage">
+        <div id="ov-frame">
+          <img id="ov-a" src="" alt="">
+          <div id="ov-b-clip"><img id="ov-b" src="" alt=""></div>
+          <div id="ov-handle"></div>
+          <div class="ov-tag" id="ov-tag-a"></div>
+          <div class="ov-tag" id="ov-tag-b"></div>
+        </div>
       </div>
-      <div class="dual-col" id="dc-b">
-        <div class="dual-lbl"></div>
-        <img src="" alt="">
+      <div id="ov-bar">
+        <div class="ov-row">
+          <span class="ov-lbl">Planta base</span>
+          <div class="ov-chips" id="ov-chips-a"></div>
+        </div>
+        <div class="ov-row">
+          <span class="ov-lbl">Sobreposta</span>
+          <div class="ov-chips" id="ov-chips-b"></div>
+        </div>
+        <div class="ov-row">
+          <button class="ov-btn active" id="ov-mode-fade" type="button">Transparência</button>
+          <button class="ov-btn" id="ov-mode-wipe" type="button">Cortina</button>
+          <input id="ov-range" type="range" min="0" max="100" value="55" aria-label="Sobreposição">
+          <span id="ov-val">55%</span>
+          <button class="ov-btn" id="ov-swap" type="button" title="Inverter as duas plantas (barra de espaço)">Alternar</button>
+        </div>
       </div>
     </div>
     <button id="lb-next" class="lb-nav" aria-label="Próximo">
@@ -913,8 +1137,8 @@
 // os campos src com os nomes exatos dos arquivos.
 // ================================================================
 const GALLERY_CONFIG = {
-  projectName: 'VERIDIAN PATAMARES',
-  projectSub:  'Patamares · Salvador · BA',
+  projectName: 'AFLORA MARISTA',
+  projectSub:  'Setor Marista · Goiânia · GO',
 
   categories: [
     { id: 'fachada', label: 'Fachada' },
@@ -922,24 +1146,28 @@ const GALLERY_CONFIG = {
     {
       id: 'areas-comuns', label: 'Áreas Comuns',
       subs: [
-        { id: 'ac-terreo',   label: 'Térreo' },
-        { id: 'ac-mezanino', label: 'Mezanino' },
-        { id: 'ac-rooftop',  label: 'Rooftop' },
+        { id: 'ac-convivio',  label: 'Convívio' },
+        { id: 'ac-lazer',     label: 'Lazer & Piscina' },
+        { id: 'ac-bem-estar', label: 'Bem-Estar' },
+        { id: 'ac-kids',      label: 'Kids' },
+        { id: 'ac-servicos',  label: 'Serviços' },
       ]
     },
     {
-      id: 'apartamentos', label: 'Apartamentos',
+      id: 'decorados', label: 'Decorados',
       subs: [
-        { id: 'ap-t2', label: '2 Quartos' },
-        { id: 'ap-t3', label: '3 Quartos' },
+        { id: 'dec-57',  label: '57 m²' },
+        { id: 'dec-59',  label: '59 m²' },
+        { id: 'dec-60',  label: '60 m²' },
+        { id: 'dec-75',  label: '75 m²' },
+        { id: 'dec-116', label: '116 m²' },
+        { id: 'dec-122', label: '122 m²' },
       ]
     },
     {
       id: 'plantas', label: 'Plantas',
       subs: [
-        { id: 'pl-comuns', label: 'Áreas Comuns' },
-        { id: 'pl-t2',     label: '2 Quartos' },
-        { id: 'pl-t3',     label: '3 Quartos' },
+        { id: 'pl-pavimentos', label: 'Pavimentos' },
       ]
     },
   ],
@@ -947,100 +1175,143 @@ const GALLERY_CONFIG = {
   items: [
 
     // ═══ FACHADA (torre + acessos) ════════════════════════════════
-    { id:1, type:'image', category:'fachada', title:'Fachada', src:'assets/fachada/fachada-01.jpg',      thumb:'assets/thumbs/fachada/fachada-01.jpg' },
-    { id:2, type:'image', category:'fachada', title:'Fachada', src:'assets/fachada/fachada-02.jpg',      thumb:'assets/thumbs/fachada/fachada-02.jpg' },
-    { id:3, type:'image', category:'fachada', title:'Acesso', subtitle:'Diurno',  src:'assets/fachada/acesso-diurno.jpg',  thumb:'assets/thumbs/fachada/acesso-diurno.jpg' },
-    { id:4, type:'image', category:'fachada', title:'Acesso', subtitle:'Noturno', src:'assets/fachada/acesso-noturno.jpg', thumb:'assets/thumbs/fachada/acesso-noturno.jpg' },
+    { id:1, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Conjunto',     src:'assets/fachada/fachada-01.webp', thumb:'assets/thumbs/fachada/fachada-01.webp' },
+    { id:2, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Entorno',      src:'assets/fachada/fachada-02.webp', thumb:'assets/thumbs/fachada/fachada-02.webp' },
+    { id:3, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista Arborizada',      src:'assets/fachada/fachada-03.webp', thumb:'assets/thumbs/fachada/fachada-03.webp' },
+    { id:4, type:'image', category:'fachada', title:'Fachada', subtitle:'Perspectiva da Torre',  src:'assets/fachada/fachada-04.webp', thumb:'assets/thumbs/fachada/fachada-04.webp' },
+    { id:5, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista Frontal',         src:'assets/fachada/fachada-05.webp', thumb:'assets/thumbs/fachada/fachada-05.webp' },
+    { id:6, type:'image', category:'fachada', title:'Acesso',  subtitle:'Esquina e Embasamento', src:'assets/fachada/acesso-01.webp',  thumb:'assets/thumbs/fachada/acesso-01.webp' },
+    { id:7, type:'image', category:'fachada', title:'Acesso',  subtitle:'Nível da Rua',          src:'assets/fachada/acesso-02.webp',  thumb:'assets/thumbs/fachada/acesso-02.webp' },
 
-    // ═══ AÉREAS (fotomontagem + rooftop) ══════════════════════════
-    { id:10, type:'image', category:'aereas', title:'Fotomontagem — Inserção Urbana', src:'assets/aereas/fotomontagem-01.jpg', thumb:'assets/thumbs/aereas/fotomontagem-01.jpg' },
-    { id:11, type:'image', category:'aereas', title:'Fotomontagem — Inserção Urbana', src:'assets/aereas/fotomontagem-02.jpg', thumb:'assets/thumbs/aereas/fotomontagem-02.jpg' },
-    { id:12, type:'image', category:'aereas', title:'Rooftop — Vista Aérea',          src:'assets/aereas/rooftop-aerea.jpg',   thumb:'assets/thumbs/aereas/rooftop-aerea.jpg' },
+    // ═══ AÉREAS ═══════════════════════════════════════════════════
+    { id:10, type:'image', category:'aereas', title:'Vista Aérea', subtitle:'Torre e Coroamento',   src:'assets/aereas/aerea-01.webp', thumb:'assets/thumbs/aereas/aerea-01.webp' },
+    { id:11, type:'image', category:'aereas', title:'Vista Aérea', subtitle:'Perspectiva Superior', src:'assets/aereas/aerea-02.webp', thumb:'assets/thumbs/aereas/aerea-02.webp' },
 
-    // ═══ ÁREAS COMUNS › TÉRREO ════════════════════════════════════
-    { id:20, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Lobby',            src:'assets/areas-comuns/lobby.jpg',                thumb:'assets/thumbs/areas-comuns/lobby.jpg' },
-    { id:21, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Estar Externo',    src:'assets/areas-comuns/estar-externo.jpg',        thumb:'assets/thumbs/areas-comuns/estar-externo.jpg' },
-    { id:22, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Quadra de Areia',  src:'assets/areas-comuns/quadra-beach-tennis.jpg',  thumb:'assets/thumbs/areas-comuns/quadra-beach-tennis.jpg' },
-    { id:23, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Quadra Esportiva', src:'assets/areas-comuns/quadra-poliesportiva.jpg', thumb:'assets/thumbs/areas-comuns/quadra-poliesportiva.jpg' },
-    { id:24, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Playground',       src:'assets/areas-comuns/playground.jpg',           thumb:'assets/thumbs/areas-comuns/playground.jpg' },
-    { id:25, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Pet Place',        src:'assets/areas-comuns/pet-place.jpg',            thumb:'assets/thumbs/areas-comuns/pet-place.jpg' },
-    { id:26, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Salão de Festas',  src:'assets/areas-comuns/salao-de-festas.jpg',      thumb:'assets/thumbs/areas-comuns/salao-de-festas.jpg' },
-    { id:27, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Apoio Festas',     src:'assets/areas-comuns/apoio-festas.jpg',         thumb:'assets/thumbs/areas-comuns/apoio-festas.jpg' },
-    { id:28, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Confraria',        src:'assets/areas-comuns/confraria.jpg',            thumb:'assets/thumbs/areas-comuns/confraria.jpg' },
-    { id:29, type:'image', category:'areas-comuns', subCategory:'ac-terreo', title:'Brinquedoteca',    src:'assets/areas-comuns/brinquedoteca.jpg',        thumb:'assets/thumbs/areas-comuns/brinquedoteca.jpg' },
+    // ═══ ÁREAS COMUNS › CONVÍVIO ══════════════════════════════════
+    { id:20, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Lounge e Estante',       src:'assets/areas-comuns/hall-01.webp', thumb:'assets/thumbs/areas-comuns/hall-01.webp' },
+    { id:21, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Jardim de Bambus',       src:'assets/areas-comuns/hall-02.webp', thumb:'assets/thumbs/areas-comuns/hall-02.webp' },
+    { id:22, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Estar de Espera',        src:'assets/areas-comuns/hall-03.webp', thumb:'assets/thumbs/areas-comuns/hall-03.webp' },
+    { id:23, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Acesso aos Elevadores',  src:'assets/areas-comuns/hall-04.webp', thumb:'assets/thumbs/areas-comuns/hall-04.webp' },
+    { id:24, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Ambiente Diurno',        src:'assets/areas-comuns/salao-de-festas-01-diurno.webp',     thumb:'assets/thumbs/areas-comuns/salao-de-festas-01-diurno.webp' },
+    { id:25, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Ambiente ao Entardecer', src:'assets/areas-comuns/salao-de-festas-01-entardecer.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-01-entardecer.webp' },
+    { id:26, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Estar e Mesas',          src:'assets/areas-comuns/salao-de-festas-02.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-02.webp' },
+    { id:27, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Vista Panorâmica',       src:'assets/areas-comuns/salao-de-festas-03.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-03.webp' },
+    { id:28, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Mesa Posta',             src:'assets/areas-comuns/salao-de-festas-04.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-04.webp' },
+    { id:29, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Terraço do Salão', subtitle:'Estar Suspenso',         src:'assets/areas-comuns/terraco-do-salao.webp',   thumb:'assets/thumbs/areas-comuns/terraco-do-salao.webp' },
+    { id:30, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Espaço Gourmet',   subtitle:'Estar e Jantar',         src:'assets/areas-comuns/espaco-gourmet-01.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-01.webp' },
+    { id:31, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Espaço Gourmet',   subtitle:'Bancada e Vista',        src:'assets/areas-comuns/espaco-gourmet-02.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-02.webp' },
+    { id:32, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Pub',              subtitle:'Salão',                  src:'assets/areas-comuns/pub-01.webp', thumb:'assets/thumbs/areas-comuns/pub-01.webp' },
+    { id:33, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Pub',              subtitle:'Bar e Adega',            src:'assets/areas-comuns/pub-02.webp', thumb:'assets/thumbs/areas-comuns/pub-02.webp' },
 
-    // ═══ ÁREAS COMUNS › MEZANINO ══════════════════════════════════
-    { id:40, type:'image', category:'areas-comuns', subCategory:'ac-mezanino', title:'Coworking',      src:'assets/areas-comuns/coworking.jpg',      thumb:'assets/thumbs/areas-comuns/coworking.jpg' },
-    { id:41, type:'image', category:'areas-comuns', subCategory:'ac-mezanino', title:'Game Center',    src:'assets/areas-comuns/game-center.jpg',    thumb:'assets/thumbs/areas-comuns/game-center.jpg' },
-    { id:42, type:'image', category:'areas-comuns', subCategory:'ac-mezanino', title:'Salão de Jogos', src:'assets/areas-comuns/salao-de-jogos.jpg', thumb:'assets/thumbs/areas-comuns/salao-de-jogos.jpg' },
+    // ═══ ÁREAS COMUNS › LAZER & PISCINA ═══════════════════════════
+    { id:40, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Deck e Solário',           src:'assets/areas-comuns/piscina-01.webp', thumb:'assets/thumbs/areas-comuns/piscina-01.webp' },
+    { id:41, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Vista Panorâmica',         src:'assets/areas-comuns/piscina-02.webp', thumb:'assets/thumbs/areas-comuns/piscina-02.webp' },
+    { id:42, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet da Piscina', subtitle:'Estar e Jantar',           src:'assets/areas-comuns/gourmet-da-piscina-01.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-01.webp' },
+    { id:43, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet da Piscina', subtitle:'Mesa e Jardim',            src:'assets/areas-comuns/gourmet-da-piscina-02.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-02.webp' },
+    { id:44, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge do Lazer',    subtitle:'Estar e Vista',            src:'assets/areas-comuns/lounge-do-lazer-01.webp', thumb:'assets/thumbs/areas-comuns/lounge-do-lazer-01.webp' },
+    { id:45, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge do Lazer',    subtitle:'Terraço Panorâmico',       src:'assets/areas-comuns/lounge-do-lazer-02.webp', thumb:'assets/thumbs/areas-comuns/lounge-do-lazer-02.webp' },
+    { id:46, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge do Lazer',    subtitle:'Bancos e Jardim',          src:'assets/areas-comuns/lounge-do-lazer-03.webp', thumb:'assets/thumbs/areas-comuns/lounge-do-lazer-03.webp' },
+    { id:47, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Camas Balinesas',    subtitle:'Estar Coberto',            src:'assets/areas-comuns/camas-balinesas-01.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-01.webp' },
+    { id:48, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Camas Balinesas',    subtitle:'Vista Ampla',              src:'assets/areas-comuns/camas-balinesas-02.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-02.webp' },
+    { id:49, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Camas Balinesas',    subtitle:'Junto ao Espelho d’Água',   src:'assets/areas-comuns/camas-balinesas-03.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-03.webp' },
+    { id:50, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Espelho d’Água',     subtitle:'Estar e Jardim Vertical',   src:'assets/areas-comuns/espelho-dagua-01.webp', thumb:'assets/thumbs/areas-comuns/espelho-dagua-01.webp' },
+    { id:51, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Espelho d’Água',     subtitle:'Lounge Coberto',            src:'assets/areas-comuns/espelho-dagua-02.webp', thumb:'assets/thumbs/areas-comuns/espelho-dagua-02.webp' },
+    { id:52, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Estar ao Ar Livre',  subtitle:'Varanda Ajardinada',        src:'assets/areas-comuns/estar-ao-ar-livre.webp', thumb:'assets/thumbs/areas-comuns/estar-ao-ar-livre.webp' },
+    { id:53, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Pavimento de Lazer', subtitle:'Vista Externa',             src:'assets/areas-comuns/pavimento-de-lazer.webp', thumb:'assets/thumbs/areas-comuns/pavimento-de-lazer.webp' },
 
-    // ═══ ÁREAS COMUNS › ROOFTOP ═══════════════════════════════════
-    { id:60, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Piscina',        src:'assets/areas-comuns/piscina-01.jpg',       thumb:'assets/thumbs/areas-comuns/piscina-01.jpg' },
-    { id:61, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Piscina',        src:'assets/areas-comuns/piscina-02.jpg',       thumb:'assets/thumbs/areas-comuns/piscina-02.jpg' },
-    { id:62, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Piscina',        src:'assets/areas-comuns/piscina-03.jpg',       thumb:'assets/thumbs/areas-comuns/piscina-03.jpg' },
-    { id:63, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Espaço Sunset',  src:'assets/areas-comuns/espaco-sunset-01.jpg', thumb:'assets/thumbs/areas-comuns/espaco-sunset-01.jpg' },
-    { id:64, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Espaço Sunset',  src:'assets/areas-comuns/espaco-sunset-02.jpg', thumb:'assets/thumbs/areas-comuns/espaco-sunset-02.jpg' },
-    { id:65, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Gourmet',        src:'assets/areas-comuns/gourmet.jpg',          thumb:'assets/thumbs/areas-comuns/gourmet.jpg' },
-    { id:66, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Academia',       src:'assets/areas-comuns/academia.jpg',         thumb:'assets/thumbs/areas-comuns/academia.jpg' },
-    { id:67, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Centro Fitness', src:'assets/areas-comuns/centro-fitness.jpg',   thumb:'assets/thumbs/areas-comuns/centro-fitness.jpg' },
-    { id:68, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Spa', subtitle:'Sala de Massagem', src:'assets/areas-comuns/spa.jpg', thumb:'assets/thumbs/areas-comuns/spa.jpg' },
-    { id:69, type:'image', category:'areas-comuns', subCategory:'ac-rooftop', title:'Esmalteria',     src:'assets/areas-comuns/esmalteria.jpg',       thumb:'assets/thumbs/areas-comuns/esmalteria.jpg' },
+    // ═══ ÁREAS COMUNS › BEM-ESTAR ═════════════════════════════════
+    { id:60, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Cardio e Vista',   src:'assets/areas-comuns/academia-01.webp', thumb:'assets/thumbs/areas-comuns/academia-01.webp' },
+    { id:61, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Área Funcional',   src:'assets/areas-comuns/academia-02.webp', thumb:'assets/thumbs/areas-comuns/academia-02.webp' },
+    { id:62, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Musculação',       src:'assets/areas-comuns/academia-03.webp', thumb:'assets/thumbs/areas-comuns/academia-03.webp' },
+    { id:63, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Spa',      subtitle:'Sala de Massagem', src:'assets/areas-comuns/spa.webp',        thumb:'assets/thumbs/areas-comuns/spa.webp' },
 
-    // ═══ APARTAMENTOS › 2 QUARTOS (T2) ════════════════════════════
-    { id:100, type:'image', category:'apartamentos', subCategory:'ap-t2', title:'Living',  subtitle:'2 Quartos · Planta Padrão', src:'assets/apartamentos/t2/padrao-living.jpg',  thumb:'assets/thumbs/apartamentos/t2/padrao-living.jpg' },
-    { id:101, type:'image', category:'apartamentos', subCategory:'ap-t2', title:'Varanda', subtitle:'2 Quartos · Planta Padrão', src:'assets/apartamentos/t2/padrao-varanda.jpg', thumb:'assets/thumbs/apartamentos/t2/padrao-varanda.jpg' },
-    { id:102, type:'image', category:'apartamentos', subCategory:'ap-t2', title:'Living',  subtitle:'2 Quartos · Opção 01',      src:'assets/apartamentos/t2/op-01-living.jpg',   thumb:'assets/thumbs/apartamentos/t2/op-01-living.jpg' },
-    { id:103, type:'image', category:'apartamentos', subCategory:'ap-t2', title:'Suíte',   subtitle:'2 Quartos · Opção 01',      src:'assets/apartamentos/t2/op-01-suite.jpg',    thumb:'assets/thumbs/apartamentos/t2/op-01-suite.jpg' },
-    { id:104, type:'image', category:'apartamentos', subCategory:'ap-t2', title:'Living',  subtitle:'2 Quartos · Opção 02',      src:'assets/apartamentos/t2/op-02-living.jpg',   thumb:'assets/thumbs/apartamentos/t2/op-02-living.jpg' },
-    { id:105, type:'image', category:'apartamentos', subCategory:'ap-t2', title:'Varanda', subtitle:'2 Quartos · Opção 02',      src:'assets/apartamentos/t2/op-02-varanda.jpg',  thumb:'assets/thumbs/apartamentos/t2/op-02-varanda.jpg' },
+    // ═══ ÁREAS COMUNS › KIDS ══════════════════════════════════════
+    { id:70, type:'image', category:'areas-comuns', subCategory:'ac-kids', title:'Brinquedoteca', subtitle:'Estar Infantil',      src:'assets/areas-comuns/brinquedoteca-01.webp', thumb:'assets/thumbs/areas-comuns/brinquedoteca-01.webp' },
+    { id:71, type:'image', category:'areas-comuns', subCategory:'ac-kids', title:'Brinquedoteca', subtitle:'Piscina de Bolinhas', src:'assets/areas-comuns/brinquedoteca-02.webp', thumb:'assets/thumbs/areas-comuns/brinquedoteca-02.webp' },
 
-    // ═══ APARTAMENTOS › 3 QUARTOS (T3) ════════════════════════════
-    { id:120, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Living',  subtitle:'3 Quartos · Planta Padrão', src:'assets/apartamentos/t3/padrao-living.jpg',  thumb:'assets/thumbs/apartamentos/t3/padrao-living.jpg' },
-    { id:121, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Varanda', subtitle:'3 Quartos · Planta Padrão', src:'assets/apartamentos/t3/padrao-varanda.jpg', thumb:'assets/thumbs/apartamentos/t3/padrao-varanda.jpg' },
-    { id:122, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Living',  subtitle:'3 Quartos · Opção 01',      src:'assets/apartamentos/t3/op-01-living.jpg',   thumb:'assets/thumbs/apartamentos/t3/op-01-living.jpg' },
-    { id:123, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Varanda', subtitle:'3 Quartos · Opção 01',      src:'assets/apartamentos/t3/op-01-varanda.jpg',  thumb:'assets/thumbs/apartamentos/t3/op-01-varanda.jpg' },
-    { id:124, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Living',  subtitle:'3 Quartos · Opção 02',      src:'assets/apartamentos/t3/op-02-living.jpg',   thumb:'assets/thumbs/apartamentos/t3/op-02-living.jpg' },
-    { id:125, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Varanda', subtitle:'3 Quartos · Opção 02',      src:'assets/apartamentos/t3/op-02-varanda.jpg',  thumb:'assets/thumbs/apartamentos/t3/op-02-varanda.jpg' },
-    { id:126, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Living',  subtitle:'3 Quartos · Opção 03',      src:'assets/apartamentos/t3/op-03-living.jpg',   thumb:'assets/thumbs/apartamentos/t3/op-03-living.jpg' },
-    { id:127, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Suíte',   subtitle:'3 Quartos · Opção 03',      src:'assets/apartamentos/t3/op-03-suite.jpg',    thumb:'assets/thumbs/apartamentos/t3/op-03-suite.jpg' },
-    { id:128, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Living',  subtitle:'3 Quartos · Opção 04',      src:'assets/apartamentos/t3/op-04-living.jpg',   thumb:'assets/thumbs/apartamentos/t3/op-04-living.jpg' },
-    { id:129, type:'image', category:'apartamentos', subCategory:'ap-t3', title:'Varanda', subtitle:'3 Quartos · Opção 04',      src:'assets/apartamentos/t3/op-04-varanda.jpg',  thumb:'assets/thumbs/apartamentos/t3/op-04-varanda.jpg' },
+    // ═══ ÁREAS COMUNS › SERVIÇOS ══════════════════════════════════
+    { id:80, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Coworking',       subtitle:'Estações de Trabalho', src:'assets/areas-comuns/coworking-01.webp',   thumb:'assets/thumbs/areas-comuns/coworking-01.webp' },
+    { id:81, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Sala de Reunião', subtitle:'Coworking',           src:'assets/areas-comuns/sala-de-reuniao.webp', thumb:'assets/thumbs/areas-comuns/sala-de-reuniao.webp' },
+    { id:82, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Lavanderia',      subtitle:'Compartilhada',       src:'assets/areas-comuns/lavanderia.webp',     thumb:'assets/thumbs/areas-comuns/lavanderia.webp' },
+    { id:83, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Minimercado',     subtitle:'Autoatendimento',     src:'assets/areas-comuns/minimercado.webp',    thumb:'assets/thumbs/areas-comuns/minimercado.webp' },
+    { id:84, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Pet Care',        subtitle:'Banho e Tosa',        src:'assets/areas-comuns/pet-care.webp',       thumb:'assets/thumbs/areas-comuns/pet-care.webp' },
+    { id:85, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Bicicletário',    subtitle:'Bike Station',        src:'assets/areas-comuns/bicicletario.webp',   thumb:'assets/thumbs/areas-comuns/bicicletario.webp' },
 
-    // ═══ PLANTAS › ÁREAS COMUNS (3 níveis, alterna nas abas) ══════
-    { id:200, type:'cobertura-plan', category:'plantas', subCategory:'pl-comuns',
-      title:'Áreas Comuns', subtitle:'Implantação · 3 níveis',
-      hint:'3 níveis — alterne nas abas · toque para ampliar',
-      notice:'Os três níveis compartilham a mesma implantação',
+    // ═══ DECORADOS › 57 m² ════════════════════════════════════════
+    { id:100, type:'image', category:'decorados', subCategory:'dec-57', title:'Living',       subtitle:'57 m²', src:'assets/decorados/57m2/living-01.webp',       thumb:'assets/thumbs/decorados/57m2/living-01.webp' },
+    { id:101, type:'image', category:'decorados', subCategory:'dec-57', title:'Living',       subtitle:'57 m²', src:'assets/decorados/57m2/living-02.webp',       thumb:'assets/thumbs/decorados/57m2/living-02.webp' },
+    { id:102, type:'image', category:'decorados', subCategory:'dec-57', title:'Living',       subtitle:'57 m²', src:'assets/decorados/57m2/living-03.webp',       thumb:'assets/thumbs/decorados/57m2/living-03.webp' },
+    { id:103, type:'image', category:'decorados', subCategory:'dec-57', title:'Suíte Master', subtitle:'57 m²', src:'assets/decorados/57m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/57m2/suite-master-01.webp' },
+    { id:104, type:'image', category:'decorados', subCategory:'dec-57', title:'Suíte Master', subtitle:'57 m²', src:'assets/decorados/57m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/57m2/suite-master-02.webp' },
+
+    // ═══ DECORADOS › 59 m² ════════════════════════════════════════
+    { id:110, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-01.webp',       thumb:'assets/thumbs/decorados/59m2/living-01.webp' },
+    { id:111, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-02.webp',       thumb:'assets/thumbs/decorados/59m2/living-02.webp' },
+    { id:112, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-03.webp',       thumb:'assets/thumbs/decorados/59m2/living-03.webp' },
+    { id:113, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-04.webp',       thumb:'assets/thumbs/decorados/59m2/living-04.webp' },
+    { id:114, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-05.webp',       thumb:'assets/thumbs/decorados/59m2/living-05.webp' },
+    { id:115, type:'image', category:'decorados', subCategory:'dec-59', title:'Suíte Master', subtitle:'59 m²', src:'assets/decorados/59m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/59m2/suite-master-01.webp' },
+    { id:116, type:'image', category:'decorados', subCategory:'dec-59', title:'Suíte Master', subtitle:'59 m²', src:'assets/decorados/59m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/59m2/suite-master-02.webp' },
+
+    // ═══ DECORADOS › 60 m² ════════════════════════════════════════
+    { id:120, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-01.webp',       thumb:'assets/thumbs/decorados/60m2/living-01.webp' },
+    { id:121, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-02.webp',       thumb:'assets/thumbs/decorados/60m2/living-02.webp' },
+    { id:122, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-03.webp',       thumb:'assets/thumbs/decorados/60m2/living-03.webp' },
+    { id:123, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-04.webp',       thumb:'assets/thumbs/decorados/60m2/living-04.webp' },
+    { id:124, type:'image', category:'decorados', subCategory:'dec-60', title:'Suíte Master', subtitle:'60 m²', src:'assets/decorados/60m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/60m2/suite-master-01.webp' },
+    { id:125, type:'image', category:'decorados', subCategory:'dec-60', title:'Suíte Master', subtitle:'60 m²', src:'assets/decorados/60m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/60m2/suite-master-02.webp' },
+
+    // ═══ DECORADOS › 75 m² ════════════════════════════════════════
+    { id:130, type:'image', category:'decorados', subCategory:'dec-75', title:'Living', subtitle:'75 m²', src:'assets/decorados/75m2/living-01.webp', thumb:'assets/thumbs/decorados/75m2/living-01.webp' },
+    { id:131, type:'image', category:'decorados', subCategory:'dec-75', title:'Living', subtitle:'75 m²', src:'assets/decorados/75m2/living-02.webp', thumb:'assets/thumbs/decorados/75m2/living-02.webp' },
+    { id:132, type:'image', category:'decorados', subCategory:'dec-75', title:'Suíte',  subtitle:'75 m²', src:'assets/decorados/75m2/suite-01.webp',  thumb:'assets/thumbs/decorados/75m2/suite-01.webp' },
+    { id:133, type:'image', category:'decorados', subCategory:'dec-75', title:'Suíte',  subtitle:'75 m²', src:'assets/decorados/75m2/suite-02.webp',  thumb:'assets/thumbs/decorados/75m2/suite-02.webp' },
+
+    // ═══ DECORADOS › 116 m² (duas opções de decoração) ════════════
+    { id:140, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/living-01.webp',       thumb:'assets/thumbs/decorados/116m2-op1/living-01.webp' },
+    { id:141, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/living-02.webp',       thumb:'assets/thumbs/decorados/116m2-op1/living-02.webp' },
+    { id:142, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/living-03.webp',       thumb:'assets/thumbs/decorados/116m2-op1/living-03.webp' },
+    { id:143, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/living-04.webp',       thumb:'assets/thumbs/decorados/116m2-op1/living-04.webp' },
+    { id:144, type:'image', category:'decorados', subCategory:'dec-116', title:'Jantar',       subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/living-05.webp',       thumb:'assets/thumbs/decorados/116m2-op1/living-05.webp' },
+    { id:145, type:'image', category:'decorados', subCategory:'dec-116', title:'Cozinha',      subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/cozinha-01.webp',      thumb:'assets/thumbs/decorados/116m2-op1/cozinha-01.webp' },
+    { id:146, type:'image', category:'decorados', subCategory:'dec-116', title:'Cozinha',      subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/cozinha-02.webp',      thumb:'assets/thumbs/decorados/116m2-op1/cozinha-02.webp' },
+    { id:147, type:'image', category:'decorados', subCategory:'dec-116', title:'Suíte Master', subtitle:'116 m² · Opção 01', src:'assets/decorados/116m2-op1/suite-master.webp',    thumb:'assets/thumbs/decorados/116m2-op1/suite-master.webp' },
+    { id:148, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m² · Opção 02', src:'assets/decorados/116m2-op2/living-01.webp',       thumb:'assets/thumbs/decorados/116m2-op2/living-01.webp' },
+    { id:149, type:'image', category:'decorados', subCategory:'dec-116', title:'Cozinha',      subtitle:'116 m² · Opção 02', src:'assets/decorados/116m2-op2/living-02.webp',       thumb:'assets/thumbs/decorados/116m2-op2/living-02.webp' },
+    { id:150, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m² · Opção 02', src:'assets/decorados/116m2-op2/living-03.webp',       thumb:'assets/thumbs/decorados/116m2-op2/living-03.webp' },
+    { id:151, type:'image', category:'decorados', subCategory:'dec-116', title:'Varanda',      subtitle:'116 m² · Opção 02', src:'assets/decorados/116m2-op2/varanda.webp',         thumb:'assets/thumbs/decorados/116m2-op2/varanda.webp' },
+    { id:152, type:'image', category:'decorados', subCategory:'dec-116', title:'Suíte Master', subtitle:'116 m² · Opção 02', src:'assets/decorados/116m2-op2/suite-master-01.webp', thumb:'assets/thumbs/decorados/116m2-op2/suite-master-01.webp' },
+    { id:153, type:'image', category:'decorados', subCategory:'dec-116', title:'Suíte Master', subtitle:'116 m² · Opção 02', src:'assets/decorados/116m2-op2/suite-master-02.webp', thumb:'assets/thumbs/decorados/116m2-op2/suite-master-02.webp' },
+
+    // ═══ DECORADOS › 122 m² ═══════════════════════════════════════
+    { id:160, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',   subtitle:'122 m²', src:'assets/decorados/122m2/living-01.webp',   thumb:'assets/thumbs/decorados/122m2/living-01.webp' },
+    { id:161, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',   subtitle:'122 m²', src:'assets/decorados/122m2/living-02.webp',   thumb:'assets/thumbs/decorados/122m2/living-02.webp' },
+    { id:162, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',  subtitle:'122 m²', src:'assets/decorados/122m2/cozinha-01.webp',  thumb:'assets/thumbs/decorados/122m2/cozinha-01.webp' },
+    { id:163, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',  subtitle:'122 m²', src:'assets/decorados/122m2/cozinha-02.webp',  thumb:'assets/thumbs/decorados/122m2/cozinha-02.webp' },
+    { id:164, type:'image', category:'decorados', subCategory:'dec-122', title:'Varanda',  subtitle:'122 m²', src:'assets/decorados/122m2/varanda-01.webp',  thumb:'assets/thumbs/decorados/122m2/varanda-01.webp' },
+    { id:165, type:'image', category:'decorados', subCategory:'dec-122', title:'Varanda',  subtitle:'122 m²', src:'assets/decorados/122m2/varanda-02.webp',  thumb:'assets/thumbs/decorados/122m2/varanda-02.webp' },
+    { id:166, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte',    subtitle:'122 m²', src:'assets/decorados/122m2/suite-01.webp',    thumb:'assets/thumbs/decorados/122m2/suite-01.webp' },
+    { id:167, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte',    subtitle:'122 m²', src:'assets/decorados/122m2/suite-02.webp',    thumb:'assets/thumbs/decorados/122m2/suite-02.webp' },
+    { id:168, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte',    subtitle:'122 m²', src:'assets/decorados/122m2/suite-03.webp',    thumb:'assets/thumbs/decorados/122m2/suite-03.webp' },
+    { id:169, type:'image', category:'decorados', subCategory:'dec-122', title:'Banheiro', subtitle:'122 m²', src:'assets/decorados/122m2/banheiro-01.webp', thumb:'assets/thumbs/decorados/122m2/banheiro-01.webp' },
+    { id:170, type:'image', category:'decorados', subCategory:'dec-122', title:'Banheiro', subtitle:'122 m²', src:'assets/decorados/122m2/banheiro-02.webp', thumb:'assets/thumbs/decorados/122m2/banheiro-02.webp' },
+
+    // ═══ PLANTAS › PAVIMENTOS ═════════════════════════════════════
+    // Os quatro desenhos saem do mesmo enquadramento (7500 × 4218), então
+    // ficam em registro perfeito: as abas alternam e o botão do rodapé abre
+    // a ferramenta de SOBREPOSIÇÃO (cross-fade + cortina) entre dois deles.
+    { id:200, type:'cobertura-plan', category:'plantas', subCategory:'pl-pavimentos',
+      title:'Pavimentos Tipo', subtitle:'Plantas humanizadas · 4 pavimentos',
+      badge:'Planta',
+      hint:'4 pavimentos — alterne nas abas · toque para ampliar',
+      notice:'Plantas humanizadas — imagens meramente ilustrativas.',
+      overlay: true,
+      overlayLabel: 'Sobrepor pavimentos',
       floors:[
-        { label:'Térreo',   src:'assets/plantas/implantacao-terreo.png',   thumb:'assets/thumbs/plantas/implantacao-terreo.jpg' },
-        { label:'Mezanino', src:'assets/plantas/implantacao-mezanino.png', thumb:'assets/thumbs/plantas/implantacao-mezanino.jpg' },
-        { label:'Rooftop',  src:'assets/plantas/implantacao-rooftop.png',  thumb:'assets/thumbs/plantas/implantacao-rooftop.jpg' },
-    ]},
-
-    // ═══ PLANTAS › 2 QUARTOS (padrão + 2 opções) ══════════════════
-    { id:210, type:'cobertura-plan', category:'plantas', subCategory:'pl-t2',
-      title:'2 Quartos', subtitle:'Planta padrão e opções de personalização',
-      badge:'Tipologia',
-      hint:'3 variantes — alterne nas abas · toque para ampliar',
-      notice:'Variantes de personalização da mesma unidade',
-      floors:[
-        { label:'Padrão',   src:'assets/plantas/t2-padrao.jpg', thumb:'assets/thumbs/plantas/t2-padrao.jpg' },
-        { label:'Opção 01', src:'assets/plantas/t2-op-01.jpg',  thumb:'assets/thumbs/plantas/t2-op-01.jpg' },
-        { label:'Opção 02', src:'assets/plantas/t2-op-02.jpg',  thumb:'assets/thumbs/plantas/t2-op-02.jpg' },
-    ]},
-
-    // ═══ PLANTAS › 3 QUARTOS (padrão + 4 opções) ══════════════════
-    { id:220, type:'cobertura-plan', category:'plantas', subCategory:'pl-t3',
-      title:'3 Quartos', subtitle:'Planta padrão e opções de personalização',
-      badge:'Tipologia',
-      hint:'5 variantes — alterne nas abas · toque para ampliar',
-      notice:'Variantes de personalização da mesma unidade',
-      floors:[
-        { label:'Padrão',   src:'assets/plantas/t3-padrao.jpg', thumb:'assets/thumbs/plantas/t3-padrao.jpg' },
-        { label:'Opção 01', src:'assets/plantas/t3-op-01.jpg',  thumb:'assets/thumbs/plantas/t3-op-01.jpg' },
-        { label:'Opção 02', src:'assets/plantas/t3-op-02.jpg',  thumb:'assets/thumbs/plantas/t3-op-02.jpg' },
-        { label:'Opção 03', src:'assets/plantas/t3-op-03.jpg',  thumb:'assets/thumbs/plantas/t3-op-03.jpg' },
-        { label:'Opção 04', src:'assets/plantas/t3-op-04.jpg',  thumb:'assets/thumbs/plantas/t3-op-04.jpg' },
+        { label:'Pavimento 01', note:'Unidades garden com piscina privativa', src:'assets/plantas/pavimento-01.webp', thumb:'assets/thumbs/plantas/pavimento-01.webp' },
+        { label:'Pavimento 02', note:'Unidades com balcão',                   src:'assets/plantas/pavimento-02.webp', thumb:'assets/thumbs/plantas/pavimento-02.webp' },
+        { label:'Pavimento 03', note:'Unidades ampliadas com varanda',        src:'assets/plantas/pavimento-03.webp', thumb:'assets/thumbs/plantas/pavimento-03.webp' },
+        { label:'Pavimento 04', note:'Unidades com balcão e varanda',         src:'assets/plantas/pavimento-04.webp', thumb:'assets/thumbs/plantas/pavimento-04.webp' },
     ]},
   ],
 };
@@ -1053,7 +1324,7 @@ const st = {
   sub:    null,
   lbItems: [],
   lbIdx:   -1,
-  lbDual:  false,
+  lbOverlay: false,
 };
 
 const $ = id => document.getElementById(id);
@@ -1065,7 +1336,7 @@ const elGrid          = $('g-grid');
 const elEmpty         = $('g-empty');
 const elLightbox      = $('lightbox');
 const elLbImg         = $('lb-img');
-const elLbDual        = $('lb-dual');
+const elLbOv          = $('lb-ov');
 const elLbTitle       = $('lb-title');
 const elLbSub         = $('lb-sub');
 const elLbCounter     = $('lb-counter');
@@ -1234,7 +1505,8 @@ function buildCobCard(item) {
   tg.innerHTML = `<div class="cob-badge">${item.badge || 'Planta'}</div>
     <div class="cob-name">${item.title}</div>
     ${item.area ? `<div class="cob-area">${item.area}</div>` : ''}
-    ${item.subtitle ? `<div class="cob-sub">${item.subtitle}</div>` : ''}`;
+    ${item.subtitle ? `<div class="cob-sub">${item.subtitle}</div>` : ''}
+    <div class="cob-note"></div>`;
 
   const tabs = document.createElement('div');
   tabs.className = 'floor-tabs';
@@ -1257,10 +1529,13 @@ function buildCobCard(item) {
     const tab = document.createElement('button');
     tab.className = 'floor-tab' + (fi === 0 ? ' active' : '');
     tab.textContent = floor.label;
+    if (floor.note) tab.title = floor.note;
+    if (fi === 0 && floor.note) tg.querySelector('.cob-note').textContent = floor.note;
     tab.addEventListener('click', () => {
       tabs.querySelectorAll('.floor-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       body.querySelectorAll('.floor-wrap').forEach((w, wi) => w.classList.toggle('active', wi === fi));
+      tg.querySelector('.cob-note').textContent = floor.note || '';
     });
     tabs.appendChild(tab);
 
@@ -1292,26 +1567,29 @@ function buildCobCard(item) {
     body.appendChild(wrap);
   });
 
-  // Footer — botão "ver ambas" (sobreposição) só faz sentido com 2 pisos;
-  // com mais pavimentos, as abas já alternam entre todos.
+  // Footer — a ferramenta de sobreposição precisa de pelo menos 2 desenhos
+  // no mesmo enquadramento; sinalize com `overlay: true` no item.
   const foot = document.createElement('div');
   foot.className = 'cob-footer';
-  if (item.floors.length === 2) {
+
+  const hint = document.createElement('span');
+  hint.className = 'cob-hint';
+  hint.textContent = item.hint || (item.floors.length + ' pavimentos — alterne nas abas · toque para ampliar');
+  foot.appendChild(hint);
+
+  if (item.overlay !== false && item.floors.length >= 2) {
     const btn = document.createElement('button');
     btn.className = 'btn-see-both';
     btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13">
-      <rect x="3" y="3" width="7" height="7" rx="1"/>
-      <rect x="14" y="3" width="7" height="7" rx="1"/>
-      <rect x="3" y="14" width="7" height="7" rx="1"/>
-      <rect x="14" y="14" width="7" height="7" rx="1"/>
-    </svg>${item.viewBothLabel || 'Ver ambas as variantes'}`;
-    btn.addEventListener('click', () => openLbDual(item));
+      <rect x="3" y="3" width="13" height="13" rx="1.5"/>
+      <path d="M8 8h13v13H8z"/>
+    </svg>${item.overlayLabel || 'Sobrepor plantas'}`;
+    // abre já com o pavimento que está na aba ativa como base
+    btn.addEventListener('click', () => {
+      const act = Array.from(tabs.querySelectorAll('.floor-tab')).findIndex(t => t.classList.contains('active'));
+      openLbOverlay(item, act < 0 ? 0 : act);
+    });
     foot.appendChild(btn);
-  } else {
-    const hint = document.createElement('span');
-    hint.className = 'cob-hint';
-    hint.textContent = item.hint || (item.floors.length + ' pavimentos — alterne nas abas · toque para ampliar');
-    foot.appendChild(hint);
   }
 
   card.appendChild(hdr);
@@ -1328,8 +1606,8 @@ function showLb() {
 
 function openLb(item) {
   st.lbIdx = st.lbItems.findIndex(i => i.id === item.id);
-  st.lbDual = false;
-  elLbDual.classList.remove('show');
+  st.lbOverlay = false;
+  elLbOv.classList.remove('show');
   elLbImg.style.display = '';
   elLbPrev.style.display = '';
   elLbNext.style.display = '';
@@ -1338,36 +1616,115 @@ function openLb(item) {
 }
 
 function openLbFloor(item, fi) {
-  st.lbDual = false;
-  elLbDual.classList.remove('show');
+  st.lbOverlay = false;
+  elLbOv.classList.remove('show');
   elLbImg.style.display = '';
   elLbPrev.style.display = 'none';
   elLbNext.style.display = 'none';
   elLbImg.src = item.floors[fi].src;
   elLbTitle.textContent = item.title;
-  elLbSub.textContent = item.floors[fi].label;
+  elLbSub.textContent = item.floors[fi].label + (item.floors[fi].note ? ' · ' + item.floors[fi].note : '');
   elLbCounter.textContent = '';
   elLbNotice.textContent = item.notice || 'As plantas pertencem à mesma unidade';
   showLb();
 }
 
-function openLbDual(item) {
-  st.lbDual = true;
+// ── SOBREPOSIÇÃO DE PLANTAS ──────────────────────────────────────
+// As plantas vêm do mesmo enquadramento, então basta empilhar as duas
+// imagens na mesma caixa com object-fit:contain para ficarem em registro.
+// Dois modos: 'fade' (transparência) e 'wipe' (cortina arrastável).
+const OV = {
+  item: null,
+  a: 0,          // índice da planta base
+  b: 1,          // índice da planta sobreposta
+  mode: 'fade',
+  value: 55,     // 0-100 — opacidade (fade) ou posição da cortina (wipe)
+  z: 1, px: 0, py: 0,
+};
+
+function ovApply() {
+  const f   = OV.item.floors;
+  const imA = $('ov-a'), imB = $('ov-b'), clip = $('ov-b-clip');
+
+  imA.src = f[OV.a].src;  imA.alt = f[OV.a].label;
+  imB.src = f[OV.b].src;  imB.alt = f[OV.b].label;
+  $('ov-tag-a').textContent = f[OV.a].label;
+  $('ov-tag-b').textContent = f[OV.b].label;
+
+  if (OV.mode === 'wipe') {
+    imB.style.opacity = '1';
+    clip.style.clipPath = `inset(0 0 0 ${OV.value}%)`;
+    $('ov-handle').style.left = OV.value + '%';
+  } else {
+    imB.style.opacity = (OV.value / 100).toFixed(3);
+    clip.style.clipPath = 'none';
+  }
+
+  $('ov-range').value = OV.value;
+  $('ov-val').textContent = OV.value + '%';
+  elLbOv.classList.toggle('wipe', OV.mode === 'wipe');
+  $('ov-mode-fade').classList.toggle('active', OV.mode === 'fade');
+  $('ov-mode-wipe').classList.toggle('active', OV.mode === 'wipe');
+
+  [['ov-chips-a', OV.a, OV.b], ['ov-chips-b', OV.b, OV.a]].forEach(([id, sel, other]) => {
+    $(id).querySelectorAll('.ov-chip').forEach((c, i) => {
+      c.classList.toggle('active', i === sel);
+      c.disabled = (i === other);
+    });
+  });
+
+  elLbSub.textContent = f[OV.a].label + ' ↔ ' + f[OV.b].label;
+}
+
+function ovTransform() {
+  const fr = $('ov-frame');
+  fr.style.transform = (OV.z === 1 && !OV.px && !OV.py)
+    ? '' : `translate(${OV.px}px,${OV.py}px) scale(${OV.z})`;
+}
+
+function ovResetZoom() { OV.z = 1; OV.px = 0; OV.py = 0; ovTransform(); }
+
+function ovBuildChips() {
+  ['ov-chips-a', 'ov-chips-b'].forEach((id, which) => {
+    const box = $(id);
+    box.innerHTML = '';
+    OV.item.floors.forEach((fl, i) => {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'ov-chip';
+      c.textContent = fl.label;
+      c.title = fl.note || fl.label;
+      c.addEventListener('click', () => {
+        if (which === 0) { if (i === OV.b) return; OV.a = i; }
+        else             { if (i === OV.a) return; OV.b = i; }
+        ovApply();
+      });
+      box.appendChild(c);
+    });
+  });
+}
+
+function openLbOverlay(item, baseIdx) {
+  OV.item  = item;
+  OV.a     = (typeof baseIdx === 'number') ? baseIdx : 0;
+  OV.b     = (OV.a === 0) ? 1 : 0;
+  OV.mode  = 'fade';
+  OV.value = 55;
+  ovResetZoom();
+
+  st.lbOverlay = true;
   elLbImg.style.display = 'none';
   elLbPrev.style.display = 'none';
   elLbNext.style.display = 'none';
-  elLbDual.classList.add('show');
+  elLbOv.classList.add('show');
+  $('lb-body').classList.add('is-overlay');
 
-  const dcA = $('dc-a'), dcB = $('dc-b');
-  dcA.querySelector('.dual-lbl').textContent = item.floors[0].label;
-  dcA.querySelector('img').src = item.floors[0].src;
-  dcB.querySelector('.dual-lbl').textContent = item.floors[1].label;
-  dcB.querySelector('img').src = item.floors[1].src;
+  ovBuildChips();
+  ovApply();
 
-  elLbTitle.textContent = item.title;
-  elLbSub.textContent = item.area || '';
-  elLbCounter.textContent = item.area || '';
-  elLbNotice.textContent = 'Ambas as variantes pertencem à mesma unidade';
+  elLbTitle.textContent   = item.title + ' — sobreposição';
+  elLbCounter.textContent = '';
+  elLbNotice.textContent  = 'Arraste o controle para comparar · “Alternar” inverte as duas plantas';
   showLb();
 }
 
@@ -1375,11 +1732,14 @@ function closeLb() {
   elLightbox.classList.remove('open');
   document.removeEventListener('keydown', onLbKey);
   if (window._lbResetZoom) window._lbResetZoom();
+  if (window._ovReset)     window._ovReset();
   setTimeout(() => {
+    st.lbOverlay = false;
     elLbImg.style.display = '';
     elLbPrev.style.display = '';
     elLbNext.style.display = '';
-    elLbDual.classList.remove('show');
+    elLbOv.classList.remove('show');
+    $('lb-body').classList.remove('is-overlay');
   }, 300);
 }
 
@@ -1418,7 +1778,7 @@ function updateLb(dir) {
 }
 
 function navLb(dir) {
-  if (st.lbDual) return;
+  if (st.lbOverlay) return;
   const ni = st.lbIdx + dir;
   if (ni < 0 || ni >= st.lbItems.length) return;
   st.lbIdx = ni;
@@ -1427,7 +1787,14 @@ function navLb(dir) {
 }
 
 function onLbKey(e) {
-  if (e.key === 'Escape')      closeLb();
+  if (e.key === 'Escape') { closeLb(); return; }
+  if (st.lbOverlay) {
+    // na sobreposição: espaço alterna as duas plantas, setas movem o controle
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); window._ovSwap(); return; }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); window._ovNudge(-5); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); window._ovNudge(+5); return; }
+    return;
+  }
   if (e.key === 'ArrowLeft')   navLb(-1);
   if (e.key === 'ArrowRight')  navLb(1);
 }
@@ -1512,8 +1879,15 @@ function init() {
   }
 
   // botões +/−: zoom em direção ao centro do viewport
-  btnIn.addEventListener('click',  () => { const c = bodyCenter(); zoomAt(+0.5, c.x, c.y, true); });
-  btnOut.addEventListener('click', () => { const c = bodyCenter(); zoomAt(-0.5, c.x, c.y, true); });
+  // (na sobreposição de plantas quem responde é o quadro do comparador)
+  btnIn.addEventListener('click',  () => {
+    if (st.lbOverlay) return window._ovZoom(+0.5);
+    const c = bodyCenter(); zoomAt(+0.5, c.x, c.y, true);
+  });
+  btnOut.addEventListener('click', () => {
+    if (st.lbOverlay) return window._ovZoom(-0.5);
+    const c = bodyCenter(); zoomAt(-0.5, c.x, c.y, true);
+  });
 
   // duplo clique: +2× no ponto clicado, ou reset
   img.addEventListener('dblclick', e => {
@@ -1525,7 +1899,7 @@ function init() {
   let wheelRaf = null;
   body.addEventListener('wheel', e => {
     if (!document.getElementById('lightbox').classList.contains('open')) return;
-    if (document.getElementById('lb-dual').classList.contains('show')) return;
+    if (document.getElementById('lb-ov').classList.contains('show')) return;
     e.preventDefault();
     const dz = e.deltaY < 0 ? 0.25 : -0.25;
     // cancelar transição durante scroll rápido para resposta imediata
@@ -1602,6 +1976,115 @@ function init() {
 
   window._lbResetZoom = resetZoom;
   applyTransform(false);
+}());
+
+// ── controles da sobreposição de plantas ─────────────────────────
+(function () {
+  const frame  = document.getElementById('ov-frame');
+  const stage  = document.getElementById('ov-stage');
+  const range  = document.getElementById('ov-range');
+  const handle = document.getElementById('ov-handle');
+
+  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+
+  function setValue(v) {
+    OV.value = Math.round(clamp(v, 0, 100));
+    if (OV.item) ovApply();
+  }
+
+  function swap() {
+    if (!OV.item) return;
+    const a = OV.a; OV.a = OV.b; OV.b = a;
+    ovApply();
+  }
+
+  range.addEventListener('input', () => setValue(+range.value));
+
+  document.getElementById('ov-mode-fade').addEventListener('click', () => {
+    OV.mode = 'fade'; if (OV.item) ovApply();
+  });
+  document.getElementById('ov-mode-wipe').addEventListener('click', () => {
+    OV.mode = 'wipe'; if (OV.item) ovApply();
+  });
+  document.getElementById('ov-swap').addEventListener('click', swap);
+
+  // ── cortina: arrastar direto sobre o desenho ──
+  let wiping = false;
+  function wipeFrom(clientX) {
+    const r = frame.getBoundingClientRect();
+    if (!r.width) return;
+    setValue(((clientX - r.left) / r.width) * 100);
+  }
+  function onDown(e) {
+    if (OV.mode !== 'wipe' || OV.z > 1) return;
+    wiping = true;
+    wipeFrom(e.touches ? e.touches[0].clientX : e.clientX);
+    e.preventDefault();
+  }
+  function onMove(e) {
+    if (!wiping) return;
+    wipeFrom(e.touches ? e.touches[0].clientX : e.clientX);
+    e.preventDefault();
+  }
+  const onUp = () => { wiping = false; };
+
+  handle.addEventListener('mousedown', onDown);
+  frame.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  handle.addEventListener('touchstart', onDown, { passive: false });
+  frame.addEventListener('touchstart', onDown, { passive: false });
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onUp);
+
+  // ── zoom/pan do quadro sobreposto ──
+  function zoom(dz, cx, cy) {
+    const nz = clamp(OV.z + dz, 1, 6);
+    if (nz === OV.z) return;
+    const r = frame.getBoundingClientRect();
+    const fx = (cx == null) ? r.left + r.width / 2 : cx;
+    const fy = (cy == null) ? r.top + r.height / 2 : cy;
+    OV.px += (fx - (r.left + r.width / 2)) * (1 - nz / OV.z);
+    OV.py += (fy - (r.top + r.height / 2)) * (1 - nz / OV.z);
+    OV.z = nz;
+    if (OV.z === 1) { OV.px = 0; OV.py = 0; }
+    ovTransform();
+  }
+
+  stage.addEventListener('wheel', e => {
+    if (!st.lbOverlay) return;
+    e.preventDefault();
+    zoom(e.deltaY < 0 ? 0.3 : -0.3, e.clientX, e.clientY);
+  }, { passive: false });
+
+  frame.addEventListener('dblclick', e => {
+    if (OV.z > 1) { OV.z = 1; OV.px = 0; OV.py = 0; ovTransform(); }
+    else zoom(1.5, e.clientX, e.clientY);
+  });
+
+  // pan com o botão do mouse quando ampliado (fora do modo cortina)
+  let panning = false, sx = 0, sy = 0, bx = 0, by = 0;
+  frame.addEventListener('mousedown', e => {
+    if (OV.z <= 1) return;   // com z=1 o arrasto pertence à cortina
+    panning = true; sx = e.clientX; sy = e.clientY; bx = OV.px; by = OV.py;
+    frame.classList.add('dragging');
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!panning) return;
+    OV.px = bx + (e.clientX - sx);
+    OV.py = by + (e.clientY - sy);
+    ovTransform();
+  });
+  window.addEventListener('mouseup', () => {
+    panning = false;
+    frame.classList.remove('dragging');
+  });
+
+  window._ovSwap  = swap;
+  window._ovNudge = d => setValue(OV.value + d);
+  window._ovZoom  = dz => zoom(dz);
+  window._ovReset = ovResetZoom;
 }());
 
 document.addEventListener('DOMContentLoaded', init);
