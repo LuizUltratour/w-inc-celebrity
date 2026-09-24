@@ -100,26 +100,18 @@ humanizados. No modo `plantas` o filtro principal são as `subs` da categoria.
 
 ---
 
-## Sobreposição de plantas
+## Plantas dos pavimentos
 
 Os quatro pavimentos saem do **mesmo enquadramento** do render (7500 × 4218) e são
-recortados no build com o **mesmo retângulo** (`crop=6846:2932:327:643`). Por isso
-ficam em registro perfeito e podem ser empilhados.
+recortados no build com o **mesmo retângulo** (`crop=6846:2932:327:643`). O recorte
+tira a margem branca — que sozinha comia mais da metade do card — e, por ser igual
+nos quatro, evita que o desenho "pule" de tamanho ou de posição ao trocar de aba.
+Mexer no recorte de um exige refazer os quatro.
 
-O botão **“Sobrepor pavimentos”** (rodapé do card) abre o comparador no lightbox:
-
-| Controle | O que faz |
-|----------|-----------|
-| **Planta base** / **Sobreposta** | escolhe quais dois pavimentos comparar |
-| **Transparência** | a sobreposta ganha opacidade de 0 a 100 % (0 % = só a base, 100 % = só a sobreposta) |
-| **Cortina** | divisor arrastável: base à esquerda, sobreposta à direita |
-| **Alternar** | inverte as duas — é o “pisca” que revela as diferenças |
-| Roda do mouse / duplo clique | zoom; arrastar dá pan quando ampliado |
-| `espaço` · `←` `→` · `Esc` | alternar · mover o controle · fechar |
-
-Habilitado por item: `overlay: true` + `overlayLabel` no `GALLERY_CONFIG`. Funciona com
-qualquer quantidade de `floors` ≥ 2, **desde que estejam no mesmo enquadramento** —
-recortes diferentes desalinham a sobreposição.
+> Existiu aqui uma ferramenta de **sobreposição** (cross-fade e cortina entre dois
+> pavimentos). Foi removida a pedido — não fazia sentido para este material. Se
+> voltar a fazer, o pré-requisito continua sendo este: mesmo enquadramento nos
+> arquivos, senão os desenhos não casam.
 
 ### Nomenclatura dos pavimentos
 
@@ -152,9 +144,12 @@ transparência preservando o antialias dos traços.
 | `graf-superior-esquerdo.webp` | grafismo do canto **superior esquerdo**, `loop 0` |
 | `graf-inferior-direito.webp` | grafismo do canto **inferior direito**, `loop 0` |
 
-Os grafismos são `position: fixed` colados nas bordas, `pointer-events: none` e
-`z-index: 40` — decorativos, nunca capturam clique. O cabeçalho tem folga à esquerda
-(`clamp(92px, 10vw, 168px)`) para o logo não passar por baixo do grafismo.
+Os grafismos são `position: fixed` colados nas bordas e `pointer-events: none` —
+decorativos, nunca capturam clique. O empilhamento da tela é **fundo → grafismos
+(`z-index: 1`) → conteúdo (`#g-root`, `z-index: 2`)**: por isso o `background` mora
+no `body` e o `#g-root` fica transparente; se o root tivesse fundo próprio, ele
+taparia os grafismos. O cabeçalho tem folga à esquerda (`clamp(92px, 10vw, 168px)`)
+para o logo não encostar no grafismo do canto.
 
 > O logo animado **precisa** de `loop 1`: a animação escreve as letras a partir do
 > nada, então em loop infinito ele apagaria e reescreveria para sempre no cabeçalho.

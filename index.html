@@ -34,10 +34,13 @@
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
+    /* Empilhamento da tela: fundo (body) → grafismos (z 1) → conteúdo (z 2).
+       Por isso o bg mora aqui e não no #g-root: se o root tivesse fundo
+       próprio, ele taparia os grafismos. */
     html, body {
       height: 100%;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--bg) url('assets/brand/bg.webp') center / cover no-repeat;
       color: var(--dark);
       font-family: var(--font-sans);
     }
@@ -47,20 +50,20 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      background: var(--bg) url('assets/brand/bg.webp') center / cover no-repeat;
+      background: transparent;
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
     /* ── GRAFISMOS ANIMADOS (cantos, sempre colados nas bordas) ──
-       Decorativos: ficam acima do conteúdo mas não capturam clique. */
+       Decorativos: camada logo acima do fundo, por baixo do conteúdo. */
     .graf {
       position: fixed;
       width: clamp(78px, 9vw, 150px);
       height: auto;
       pointer-events: none;
       user-select: none;
-      z-index: 40;
+      z-index: 1;
       opacity: 0.9;
     }
     #graf-tl { top: 0; left: 0; }
@@ -74,13 +77,15 @@
       justify-content: space-between;
       gap: 16px;
       /* a folga à esquerda abre espaço para o grafismo do canto */
-      padding: 14px 24px 14px clamp(92px, 10vw, 168px);
+      padding: 10px 24px 10px clamp(92px, 10vw, 168px);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     #g-logo, #g-logo-static {
-      height: 50px;
+      /* acompanha a largura da tela: o "MARISTA BY UP" da assinatura é
+         miúdo, então abaixo de ~76px ele deixa de ser legível. */
+      height: clamp(76px, 7.5vw, 104px);
       width: auto;
       display: block;
       flex-shrink: 0;
@@ -91,10 +96,6 @@
     @media (prefers-reduced-motion: reduce) {
       #g-logo { display: none; }
       #g-logo-static { display: block; }
-    }
-    @media (max-width: 600px) {
-      #g-header { padding-left: 86px; padding-right: 14px; }
-      #g-logo, #g-logo-static { height: 34px; }
     }
 
     #btn-close {
@@ -166,23 +167,25 @@
     }
     #filter-sub-inner::-webkit-scrollbar { display: none; }
 
+    /* Mesmo contraste do filtro principal (borda forte, sem opacidade
+       reduzida) — sobre o verde escuro o cinza de antes sumia. A hierarquia
+       vem só do tamanho. Sem uppercase: os rótulos trazem "m²". */
     .sf-btn {
-      padding: 5px 16px;
-      border: 1px solid var(--border);
+      padding: 6px 17px;
+      border: 1px solid var(--border-strong);
       background: transparent;
       cursor: pointer;
       font-family: var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 400;
+      font-size: 11px;
+      font-weight: 500;
       letter-spacing: 0.05em;
       color: var(--dark);
-      opacity: 0.55;
       white-space: nowrap;
       border-radius: 40px;
-      transition: opacity 0.2s, border-color 0.2s, background 0.2s, color 0.2s;
+      transition: border-color 0.22s var(--ease), background 0.22s var(--ease), color 0.22s var(--ease);
     }
-    .sf-btn:hover { opacity: 1; border-color: var(--border-strong); }
-    .sf-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); opacity: 1; }
+    .sf-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .sf-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
 
     /* ── GALLERY SCROLL ── */
     #g-scroll {
@@ -436,11 +439,12 @@
       font-weight: 500;
       letter-spacing: 0.05em;
       color: var(--dark);
-      opacity: 0.55;
+      opacity: 0.85;   /* legível já no estado inativo; a aba ativa é o sálvia cheio */
       border-radius: 40px;
       white-space: nowrap;
       transition: background 0.22s var(--ease), color 0.22s var(--ease), opacity 0.22s;
     }
+    .floor-tab:hover { opacity: 1; background: var(--accent-soft); }
     .floor-tab.active { background: var(--accent); color: var(--accent-ink); opacity: 1; }
 
     /* Floor image area */
@@ -511,28 +515,11 @@
       border-top: 1px solid rgba(0,0,0,0.10);
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 12px;
       flex-wrap: wrap;
       flex-shrink: 0;
     }
-    .btn-see-both {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 18px;
-      border: 1px solid rgba(0,0,0,0.22);
-      background: transparent;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      color: var(--plan-ink);
-      border-radius: 40px;
-      transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease);
-    }
-    .btn-see-both:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .cob-hint {
       font-size: 10px;
       letter-spacing: 0.05em;
@@ -634,185 +621,6 @@
       max-height: 100%;
       object-fit: contain;
       display: block;
-    }
-
-    /* ── SOBREPOSIÇÃO DE PLANTAS (overlay comparator) ──
-       As duas plantas ocupam exatamente a mesma caixa com object-fit:contain.
-       Como os arquivos saem do mesmo enquadramento, ficam em registro. */
-    #lb-ov {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-    }
-    #lb-ov.show { display: flex; }
-    /* sem setas na sobreposição — o quadro aproveita a largura toda */
-    #lb-body.is-overlay { padding: 10px 20px; }
-    @media (max-width: 600px) { #lb-body.is-overlay { padding: 6px 8px; } }
-
-    #ov-stage {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    #ov-frame {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: var(--plan-paper);
-      border-radius: 10px;
-      overflow: hidden;
-      touch-action: none;
-      cursor: grab;
-      will-change: transform;
-    }
-    #ov-frame.dragging { cursor: grabbing; }
-    #ov-frame img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-    #ov-b-clip {
-      position: absolute;
-      inset: 0;
-      will-change: clip-path;
-    }
-    #ov-b { transition: opacity 0.22s var(--ease); }
-
-    /* alça da cortina */
-    #ov-handle {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 2px;
-      background: var(--accent);
-      transform: translateX(-1px);
-      display: none;
-      z-index: 3;
-    }
-    #lb-ov.wipe #ov-handle { display: block; }
-    #ov-handle::after {
-      content: '';
-      position: absolute;
-      top: 50%; left: 50%;
-      width: 38px; height: 38px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 2px 12px rgba(0,0,0,0.45);
-    }
-    #ov-handle::before {
-      content: '⇄';
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 1;
-      font-size: 15px;
-      color: var(--accent-ink);
-    }
-
-    /* selos de identificação dentro do quadro */
-    .ov-tag {
-      position: absolute;
-      bottom: 12px;
-      padding: 4px 12px;
-      font-size: 9.5px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border-radius: 40px;
-      background: rgba(33,45,37,0.86);
-      color: var(--dark);
-      z-index: 4;
-      pointer-events: none;
-    }
-    #ov-tag-a { left: 12px; }
-    #ov-tag-b { right: 12px; background: var(--accent); color: var(--accent-ink); }
-
-    /* barra de controles */
-    #ov-bar {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: rgba(33,45,37,0.55);
-    }
-    .ov-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .ov-lbl {
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-soft);
-      min-width: 78px;
-    }
-    .ov-chips { display: flex; gap: 5px; flex-wrap: wrap; }
-    .ov-chip {
-      padding: 5px 13px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--dark);
-      font-family: var(--font-sans);
-      font-size: 10.5px;
-      letter-spacing: 0.04em;
-      border-radius: 40px;
-      cursor: pointer;
-      opacity: 0.6;
-      transition: background 0.2s, color 0.2s, opacity 0.2s, border-color 0.2s;
-    }
-    .ov-chip:hover { opacity: 1; border-color: var(--accent); }
-    .ov-chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); opacity: 1; }
-    .ov-chip:disabled { opacity: 0.2; cursor: default; }
-
-    .ov-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--dark);
-      font-family: var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      border-radius: 40px;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s, border-color 0.2s;
-    }
-    .ov-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .ov-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
-    #ov-range {
-      flex: 1;
-      min-width: 120px;
-      accent-color: var(--accent);
-      height: 22px;
-      cursor: pointer;
-    }
-    #ov-val {
-      font-size: 10.5px;
-      color: var(--text-soft);
-      min-width: 40px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
     }
 
     /* Nav arrows */
@@ -922,7 +730,9 @@
 
     /* ── MOBILE (≤ 600px) ── */
     @media (max-width: 600px) {
-      #g-header { padding: 10px 14px; }
+      /* a folga à esquerda continua sendo a do grafismo do canto */
+      #g-header { padding: 8px 14px 8px 84px; }
+      #g-logo, #g-logo-static { height: 54px; }
 
       #filter-main { padding: 10px 12px; gap: 6px; }
       #filter-sub-inner { padding: 6px 12px 10px; }
@@ -940,7 +750,6 @@
       .cob-name { font-size: 16px; }
       .cob-body { min-height: 200px; }
       .cob-footer { padding: 9px 16px; }
-      .btn-see-both { font-size: 10px; padding: 6px 14px; }
 
       /* lightbox */
       #lb-head { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
@@ -955,14 +764,6 @@
       }
       #lb-prev { left: 8px; }
       #lb-next { right: 8px; }
-
-      /* sobreposição em tela pequena: controles compactos */
-      #lb-ov { gap: 8px; padding: 8px; }
-      #ov-bar { padding: 8px; gap: 7px; }
-      .ov-lbl { min-width: 100%; }
-      .ov-chip { padding: 6px 11px; font-size: 10px; }
-      #ov-range { min-width: 100px; }
-
       #lb-foot { padding: 8px 14px; }
       #lb-notice { font-size: 9.5px; padding: 4px 14px; }
     }
@@ -1083,36 +884,6 @@
       </svg>
     </button>
     <img id="lb-img" src="" alt="">
-
-    <!-- Ferramenta de sobreposição de plantas -->
-    <div id="lb-ov">
-      <div id="ov-stage">
-        <div id="ov-frame">
-          <img id="ov-a" src="" alt="">
-          <div id="ov-b-clip"><img id="ov-b" src="" alt=""></div>
-          <div id="ov-handle"></div>
-          <div class="ov-tag" id="ov-tag-a"></div>
-          <div class="ov-tag" id="ov-tag-b"></div>
-        </div>
-      </div>
-      <div id="ov-bar">
-        <div class="ov-row">
-          <span class="ov-lbl">Planta base</span>
-          <div class="ov-chips" id="ov-chips-a"></div>
-        </div>
-        <div class="ov-row">
-          <span class="ov-lbl">Sobreposta</span>
-          <div class="ov-chips" id="ov-chips-b"></div>
-        </div>
-        <div class="ov-row">
-          <button class="ov-btn active" id="ov-mode-fade" type="button">Transparência</button>
-          <button class="ov-btn" id="ov-mode-wipe" type="button">Cortina</button>
-          <input id="ov-range" type="range" min="0" max="100" value="55" aria-label="Sobreposição">
-          <span id="ov-val">55%</span>
-          <button class="ov-btn" id="ov-swap" type="button" title="Inverter as duas plantas (barra de espaço)">Alternar</button>
-        </div>
-      </div>
-    </div>
     <button id="lb-next" class="lb-nav" aria-label="Próximo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
         <path d="M9 18l6-6-6-6"/>
@@ -1297,16 +1068,13 @@ const GALLERY_CONFIG = {
     { id:170, type:'image', category:'decorados', subCategory:'dec-122', title:'Banheiro', subtitle:'122 m²', src:'assets/decorados/122m2/banheiro-02.webp', thumb:'assets/thumbs/decorados/122m2/banheiro-02.webp' },
 
     // ═══ PLANTAS › PAVIMENTOS ═════════════════════════════════════
-    // Os quatro desenhos saem do mesmo enquadramento (7500 × 4218), então
-    // ficam em registro perfeito: as abas alternam e o botão do rodapé abre
-    // a ferramenta de SOBREPOSIÇÃO (cross-fade + cortina) entre dois deles.
+    // Os quatro desenhos saem do mesmo enquadramento (7500 × 4218), então as
+    // abas alternam entre eles sem o desenho "pular" de tamanho ou de posição.
     { id:200, type:'cobertura-plan', category:'plantas', subCategory:'pl-pavimentos',
       title:'Pavimentos Tipo', subtitle:'Plantas humanizadas · 4 pavimentos',
       badge:'Planta',
       hint:'4 pavimentos — alterne nas abas · toque para ampliar',
       notice:'Plantas humanizadas — imagens meramente ilustrativas.',
-      overlay: true,
-      overlayLabel: 'Sobrepor pavimentos',
       floors:[
         { label:'Pavimento 01', note:'Unidades garden com piscina privativa', src:'assets/plantas/pavimento-01.webp', thumb:'assets/thumbs/plantas/pavimento-01.webp' },
         { label:'Pavimento 02', note:'Unidades com balcão',                   src:'assets/plantas/pavimento-02.webp', thumb:'assets/thumbs/plantas/pavimento-02.webp' },
@@ -1324,7 +1092,6 @@ const st = {
   sub:    null,
   lbItems: [],
   lbIdx:   -1,
-  lbOverlay: false,
 };
 
 const $ = id => document.getElementById(id);
@@ -1336,7 +1103,6 @@ const elGrid          = $('g-grid');
 const elEmpty         = $('g-empty');
 const elLightbox      = $('lightbox');
 const elLbImg         = $('lb-img');
-const elLbOv          = $('lb-ov');
 const elLbTitle       = $('lb-title');
 const elLbSub         = $('lb-sub');
 const elLbCounter     = $('lb-counter');
@@ -1567,8 +1333,7 @@ function buildCobCard(item) {
     body.appendChild(wrap);
   });
 
-  // Footer — a ferramenta de sobreposição precisa de pelo menos 2 desenhos
-  // no mesmo enquadramento; sinalize com `overlay: true` no item.
+  // Footer — só a dica de uso; a alternância é pelas abas do cabeçalho.
   const foot = document.createElement('div');
   foot.className = 'cob-footer';
 
@@ -1576,21 +1341,6 @@ function buildCobCard(item) {
   hint.className = 'cob-hint';
   hint.textContent = item.hint || (item.floors.length + ' pavimentos — alterne nas abas · toque para ampliar');
   foot.appendChild(hint);
-
-  if (item.overlay !== false && item.floors.length >= 2) {
-    const btn = document.createElement('button');
-    btn.className = 'btn-see-both';
-    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13">
-      <rect x="3" y="3" width="13" height="13" rx="1.5"/>
-      <path d="M8 8h13v13H8z"/>
-    </svg>${item.overlayLabel || 'Sobrepor plantas'}`;
-    // abre já com o pavimento que está na aba ativa como base
-    btn.addEventListener('click', () => {
-      const act = Array.from(tabs.querySelectorAll('.floor-tab')).findIndex(t => t.classList.contains('active'));
-      openLbOverlay(item, act < 0 ? 0 : act);
-    });
-    foot.appendChild(btn);
-  }
 
   card.appendChild(hdr);
   card.appendChild(body);
@@ -1606,8 +1356,6 @@ function showLb() {
 
 function openLb(item) {
   st.lbIdx = st.lbItems.findIndex(i => i.id === item.id);
-  st.lbOverlay = false;
-  elLbOv.classList.remove('show');
   elLbImg.style.display = '';
   elLbPrev.style.display = '';
   elLbNext.style.display = '';
@@ -1616,8 +1364,6 @@ function openLb(item) {
 }
 
 function openLbFloor(item, fi) {
-  st.lbOverlay = false;
-  elLbOv.classList.remove('show');
   elLbImg.style.display = '';
   elLbPrev.style.display = 'none';
   elLbNext.style.display = 'none';
@@ -1629,117 +1375,14 @@ function openLbFloor(item, fi) {
   showLb();
 }
 
-// ── SOBREPOSIÇÃO DE PLANTAS ──────────────────────────────────────
-// As plantas vêm do mesmo enquadramento, então basta empilhar as duas
-// imagens na mesma caixa com object-fit:contain para ficarem em registro.
-// Dois modos: 'fade' (transparência) e 'wipe' (cortina arrastável).
-const OV = {
-  item: null,
-  a: 0,          // índice da planta base
-  b: 1,          // índice da planta sobreposta
-  mode: 'fade',
-  value: 55,     // 0-100 — opacidade (fade) ou posição da cortina (wipe)
-  z: 1, px: 0, py: 0,
-};
-
-function ovApply() {
-  const f   = OV.item.floors;
-  const imA = $('ov-a'), imB = $('ov-b'), clip = $('ov-b-clip');
-
-  imA.src = f[OV.a].src;  imA.alt = f[OV.a].label;
-  imB.src = f[OV.b].src;  imB.alt = f[OV.b].label;
-  $('ov-tag-a').textContent = f[OV.a].label;
-  $('ov-tag-b').textContent = f[OV.b].label;
-
-  if (OV.mode === 'wipe') {
-    imB.style.opacity = '1';
-    clip.style.clipPath = `inset(0 0 0 ${OV.value}%)`;
-    $('ov-handle').style.left = OV.value + '%';
-  } else {
-    imB.style.opacity = (OV.value / 100).toFixed(3);
-    clip.style.clipPath = 'none';
-  }
-
-  $('ov-range').value = OV.value;
-  $('ov-val').textContent = OV.value + '%';
-  elLbOv.classList.toggle('wipe', OV.mode === 'wipe');
-  $('ov-mode-fade').classList.toggle('active', OV.mode === 'fade');
-  $('ov-mode-wipe').classList.toggle('active', OV.mode === 'wipe');
-
-  [['ov-chips-a', OV.a, OV.b], ['ov-chips-b', OV.b, OV.a]].forEach(([id, sel, other]) => {
-    $(id).querySelectorAll('.ov-chip').forEach((c, i) => {
-      c.classList.toggle('active', i === sel);
-      c.disabled = (i === other);
-    });
-  });
-
-  elLbSub.textContent = f[OV.a].label + ' ↔ ' + f[OV.b].label;
-}
-
-function ovTransform() {
-  const fr = $('ov-frame');
-  fr.style.transform = (OV.z === 1 && !OV.px && !OV.py)
-    ? '' : `translate(${OV.px}px,${OV.py}px) scale(${OV.z})`;
-}
-
-function ovResetZoom() { OV.z = 1; OV.px = 0; OV.py = 0; ovTransform(); }
-
-function ovBuildChips() {
-  ['ov-chips-a', 'ov-chips-b'].forEach((id, which) => {
-    const box = $(id);
-    box.innerHTML = '';
-    OV.item.floors.forEach((fl, i) => {
-      const c = document.createElement('button');
-      c.type = 'button';
-      c.className = 'ov-chip';
-      c.textContent = fl.label;
-      c.title = fl.note || fl.label;
-      c.addEventListener('click', () => {
-        if (which === 0) { if (i === OV.b) return; OV.a = i; }
-        else             { if (i === OV.a) return; OV.b = i; }
-        ovApply();
-      });
-      box.appendChild(c);
-    });
-  });
-}
-
-function openLbOverlay(item, baseIdx) {
-  OV.item  = item;
-  OV.a     = (typeof baseIdx === 'number') ? baseIdx : 0;
-  OV.b     = (OV.a === 0) ? 1 : 0;
-  OV.mode  = 'fade';
-  OV.value = 55;
-  ovResetZoom();
-
-  st.lbOverlay = true;
-  elLbImg.style.display = 'none';
-  elLbPrev.style.display = 'none';
-  elLbNext.style.display = 'none';
-  elLbOv.classList.add('show');
-  $('lb-body').classList.add('is-overlay');
-
-  ovBuildChips();
-  ovApply();
-
-  elLbTitle.textContent   = item.title + ' — sobreposição';
-  elLbCounter.textContent = '';
-  elLbNotice.textContent  = 'Arraste o controle para comparar · “Alternar” inverte as duas plantas';
-  showLb();
-}
-
 function closeLb() {
   elLightbox.classList.remove('open');
   document.removeEventListener('keydown', onLbKey);
   if (window._lbResetZoom) window._lbResetZoom();
-  if (window._ovReset)     window._ovReset();
   setTimeout(() => {
-    st.lbOverlay = false;
     elLbImg.style.display = '';
     elLbPrev.style.display = '';
     elLbNext.style.display = '';
-    elLbOv.classList.remove('show');
-    $('lb-body').classList.remove('is-overlay');
   }, 300);
 }
 
@@ -1778,7 +1421,6 @@ function updateLb(dir) {
 }
 
 function navLb(dir) {
-  if (st.lbOverlay) return;
   const ni = st.lbIdx + dir;
   if (ni < 0 || ni >= st.lbItems.length) return;
   st.lbIdx = ni;
@@ -1787,14 +1429,7 @@ function navLb(dir) {
 }
 
 function onLbKey(e) {
-  if (e.key === 'Escape') { closeLb(); return; }
-  if (st.lbOverlay) {
-    // na sobreposição: espaço alterna as duas plantas, setas movem o controle
-    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); window._ovSwap(); return; }
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); window._ovNudge(-5); return; }
-    if (e.key === 'ArrowRight') { e.preventDefault(); window._ovNudge(+5); return; }
-    return;
-  }
+  if (e.key === 'Escape')      closeLb();
   if (e.key === 'ArrowLeft')   navLb(-1);
   if (e.key === 'ArrowRight')  navLb(1);
 }
@@ -1879,15 +1514,8 @@ function init() {
   }
 
   // botões +/−: zoom em direção ao centro do viewport
-  // (na sobreposição de plantas quem responde é o quadro do comparador)
-  btnIn.addEventListener('click',  () => {
-    if (st.lbOverlay) return window._ovZoom(+0.5);
-    const c = bodyCenter(); zoomAt(+0.5, c.x, c.y, true);
-  });
-  btnOut.addEventListener('click', () => {
-    if (st.lbOverlay) return window._ovZoom(-0.5);
-    const c = bodyCenter(); zoomAt(-0.5, c.x, c.y, true);
-  });
+  btnIn.addEventListener('click',  () => { const c = bodyCenter(); zoomAt(+0.5, c.x, c.y, true); });
+  btnOut.addEventListener('click', () => { const c = bodyCenter(); zoomAt(-0.5, c.x, c.y, true); });
 
   // duplo clique: +2× no ponto clicado, ou reset
   img.addEventListener('dblclick', e => {
@@ -1899,7 +1527,6 @@ function init() {
   let wheelRaf = null;
   body.addEventListener('wheel', e => {
     if (!document.getElementById('lightbox').classList.contains('open')) return;
-    if (document.getElementById('lb-ov').classList.contains('show')) return;
     e.preventDefault();
     const dz = e.deltaY < 0 ? 0.25 : -0.25;
     // cancelar transição durante scroll rápido para resposta imediata
@@ -1976,115 +1603,6 @@ function init() {
 
   window._lbResetZoom = resetZoom;
   applyTransform(false);
-}());
-
-// ── controles da sobreposição de plantas ─────────────────────────
-(function () {
-  const frame  = document.getElementById('ov-frame');
-  const stage  = document.getElementById('ov-stage');
-  const range  = document.getElementById('ov-range');
-  const handle = document.getElementById('ov-handle');
-
-  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-
-  function setValue(v) {
-    OV.value = Math.round(clamp(v, 0, 100));
-    if (OV.item) ovApply();
-  }
-
-  function swap() {
-    if (!OV.item) return;
-    const a = OV.a; OV.a = OV.b; OV.b = a;
-    ovApply();
-  }
-
-  range.addEventListener('input', () => setValue(+range.value));
-
-  document.getElementById('ov-mode-fade').addEventListener('click', () => {
-    OV.mode = 'fade'; if (OV.item) ovApply();
-  });
-  document.getElementById('ov-mode-wipe').addEventListener('click', () => {
-    OV.mode = 'wipe'; if (OV.item) ovApply();
-  });
-  document.getElementById('ov-swap').addEventListener('click', swap);
-
-  // ── cortina: arrastar direto sobre o desenho ──
-  let wiping = false;
-  function wipeFrom(clientX) {
-    const r = frame.getBoundingClientRect();
-    if (!r.width) return;
-    setValue(((clientX - r.left) / r.width) * 100);
-  }
-  function onDown(e) {
-    if (OV.mode !== 'wipe' || OV.z > 1) return;
-    wiping = true;
-    wipeFrom(e.touches ? e.touches[0].clientX : e.clientX);
-    e.preventDefault();
-  }
-  function onMove(e) {
-    if (!wiping) return;
-    wipeFrom(e.touches ? e.touches[0].clientX : e.clientX);
-    e.preventDefault();
-  }
-  const onUp = () => { wiping = false; };
-
-  handle.addEventListener('mousedown', onDown);
-  frame.addEventListener('mousedown', onDown);
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
-  handle.addEventListener('touchstart', onDown, { passive: false });
-  frame.addEventListener('touchstart', onDown, { passive: false });
-  window.addEventListener('touchmove', onMove, { passive: false });
-  window.addEventListener('touchend', onUp);
-
-  // ── zoom/pan do quadro sobreposto ──
-  function zoom(dz, cx, cy) {
-    const nz = clamp(OV.z + dz, 1, 6);
-    if (nz === OV.z) return;
-    const r = frame.getBoundingClientRect();
-    const fx = (cx == null) ? r.left + r.width / 2 : cx;
-    const fy = (cy == null) ? r.top + r.height / 2 : cy;
-    OV.px += (fx - (r.left + r.width / 2)) * (1 - nz / OV.z);
-    OV.py += (fy - (r.top + r.height / 2)) * (1 - nz / OV.z);
-    OV.z = nz;
-    if (OV.z === 1) { OV.px = 0; OV.py = 0; }
-    ovTransform();
-  }
-
-  stage.addEventListener('wheel', e => {
-    if (!st.lbOverlay) return;
-    e.preventDefault();
-    zoom(e.deltaY < 0 ? 0.3 : -0.3, e.clientX, e.clientY);
-  }, { passive: false });
-
-  frame.addEventListener('dblclick', e => {
-    if (OV.z > 1) { OV.z = 1; OV.px = 0; OV.py = 0; ovTransform(); }
-    else zoom(1.5, e.clientX, e.clientY);
-  });
-
-  // pan com o botão do mouse quando ampliado (fora do modo cortina)
-  let panning = false, sx = 0, sy = 0, bx = 0, by = 0;
-  frame.addEventListener('mousedown', e => {
-    if (OV.z <= 1) return;   // com z=1 o arrasto pertence à cortina
-    panning = true; sx = e.clientX; sy = e.clientY; bx = OV.px; by = OV.py;
-    frame.classList.add('dragging');
-    e.preventDefault();
-  });
-  window.addEventListener('mousemove', e => {
-    if (!panning) return;
-    OV.px = bx + (e.clientX - sx);
-    OV.py = by + (e.clientY - sy);
-    ovTransform();
-  });
-  window.addEventListener('mouseup', () => {
-    panning = false;
-    frame.classList.remove('dragging');
-  });
-
-  window._ovSwap  = swap;
-  window._ovNudge = d => setValue(OV.value + d);
-  window._ovZoom  = dz => zoom(dz);
-  window._ovReset = ovResetZoom;
 }());
 
 document.addEventListener('DOMContentLoaded', init);
