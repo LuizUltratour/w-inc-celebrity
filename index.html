@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Galeria — Aflora Marista</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/effra-trial-variable.ttf" as="font" type="font/ttf" crossorigin>
   <style>
+    /* Effra Trial — arquivo VARIÁVEL (eixo wght 100–900): um download cobre
+       todos os pesos usados na tela. `local()` vem primeiro para quem já tem
+       a fonte instalada não baixar nada. */
+    @font-face {
+      font-family: 'Effra Trial';
+      src: local('Effra Trial'), local('Effra VF Trial'),
+           url('assets/fonts/effra-trial-variable.ttf') format('truetype-variations');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -28,8 +38,8 @@
       --white: #FFFFFF;
       --plan-paper: #FBFAF6;    /* papel das plantas (desenho precisa de fundo claro) */
       --plan-ink: #212D25;
-      --font-serif: 'Cormorant Garamond', Georgia, serif;
-      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-serif: 'Effra Trial', 'Effra', system-ui, sans-serif;
+      --font-sans: 'Effra Trial', 'Effra', system-ui, sans-serif;
       --ease: cubic-bezier(0.4, 0, 0.2, 1);
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -83,9 +93,10 @@
     }
 
     #g-logo, #g-logo-static {
-      /* acompanha a largura da tela: o "MARISTA BY UP" da assinatura é
-         miúdo, então abaixo de ~76px ele deixa de ser legível. */
-      height: clamp(76px, 7.5vw, 104px);
+      /* Acompanha a largura da tela. O arquivo já vem recortado nas bordas do
+         desenho, então esta altura é toda glifo — o "MARISTA BY UP" da
+         assinatura é miúdo e abaixo de ~48px deixa de ser legível. */
+      height: clamp(48px, 4.8vw, 66px);
       width: auto;
       display: block;
       flex-shrink: 0;
@@ -537,7 +548,7 @@
       gap: 10px;
     }
     #g-empty.show { display: flex; }
-    #g-empty p { font-family: var(--font-serif); font-size: 22px; opacity: 0.35; }
+    #g-empty p { font-family: var(--font-serif); font-size: 21px; font-weight: 300; opacity: 0.4; }
     #g-empty small { font-size: 11px; letter-spacing: 0.06em; opacity: 0.25; }
 
     /* disclaimer */
@@ -732,7 +743,7 @@
     @media (max-width: 600px) {
       /* a folga à esquerda continua sendo a do grafismo do canto */
       #g-header { padding: 8px 14px 8px 84px; }
-      #g-logo, #g-logo-static { height: 54px; }
+      #g-logo, #g-logo-static { height: 36px; }
 
       #filter-main { padding: 10px 12px; gap: 6px; }
       #filter-sub-inner { padding: 6px 12px 10px; }

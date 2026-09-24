@@ -58,11 +58,6 @@ AbrirGaleriaVideos(0);
 
 ## 3. Fachada interativa — cole na **action** do hotspot/botão
 
-> ⚠️ **Ainda não vale para o Aflora.** `fachada-interativa.html` continua com os
-> recortes da torre do projeto anterior e com o mapa de pavimentos antigo; por isso
-> está fora do deploy (`./deploy.ps1 -WithFachada` para forçar). Os blocos abaixo
-> ficam aqui como referência da API para quando ela for remontada.
-
 > Tem de ser numa *action* do 3DVista, onde `this` é o player. É por `this` que o
 > script acha o `setMediaByIndex` para trocar o panorama sem recarregar o tour.
 
@@ -100,10 +95,10 @@ AbrirFachada(this, null, null);
 
 ## 4. Período do dia (diurno / entardecer / noturno)
 
-> ⚠️ Esta lógica só vale junto com a fachada interativa, e o deslocamento de período
-> assume o tour montado em **trincas consecutivas** (diurno · entardecer · noturno),
-> como era no projeto anterior. Confirme o mapa de índices do tour do Aflora (bloco 5)
-> antes de usar.
+> ⚠️ O deslocamento de período assume o tour montado em **trincas consecutivas**
+> (diurno · entardecer · noturno). Confirme o mapa de índices do tour do Aflora
+> (bloco 5) antes de publicar — é o mesmo mapa que alimenta `IDX_BASE` e `CENAS`
+> em `fachada-interativa.html`.
 
 Na maioria dos casos **não precisa fazer nada**: o script lê o panorama atual e soma
 sozinho o deslocamento (diurno +0, entardecer +1, noturno +2) ao pavimento escolhido.

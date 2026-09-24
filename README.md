@@ -15,11 +15,10 @@ hospedada no AWS S3.
 |---------|-----|
 | Galeria | `https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/index.html` |
 | Vídeo   | `https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/video-gallery.html` |
+| Fachada Interativa | `https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/fachada-interativa.html` |
 | Script  | `https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/inject.js` |
 
 **S3 path:** `s3://skylineip/Tour Virtual/up-inc/aflora-marista/ferramentas/`
-
-> A fachada interativa ainda **não** está publicada — ver *Pendências*.
 
 ---
 
@@ -29,13 +28,14 @@ hospedada no AWS S3.
 ferramentas/  (up-inc / aflora-marista)
 ├── index.html              ← galeria de imagens + plantas (auto-suficiente)
 ├── video-gallery.html      ← player do vídeo teaser
-├── fachada-interativa.html ← a remontar (fora do deploy — ver Pendências)
+├── fachada-interativa.html ← torre por faixa de pavimentos (auto-suficiente)
 ├── inject.js               ← loader leve para injeção no 3DVista
 ├── deploy.ps1              ← deploy para o S3 (Windows)
 ├── build_assets.ps1        ← regera assets/ a partir de _originais/ (ffmpeg)
 ├── assets-map.tsv          ← render original → caminho final (fonte do build)
 └── assets/
     ├── brand/               ← bg, logo animada (+ fallback estático), grafismos
+    ├── fonts/               ← Effra Trial (arquivo variável, auto-hospedado)
     ├── fachada/             ← torre (05) + acessos (02)
     ├── aereas/              ← vistas de drone (02)
     ├── areas-comuns/        ← 34 ambientes (categorizados no index.html)
@@ -43,7 +43,8 @@ ferramentas/  (up-inc / aflora-marista)
     │   ├── 57m2/  59m2/  60m2/  75m2/  122m2/
     │   └── 116m2-op1/  116m2-op2/    ← duas opções de decoração do mesmo 116 m²
     ├── plantas/             ← 4 pavimentos humanizados, em registro
-    ├── fachada-interativa-assets/   ← do projeto anterior, a substituir
+    ├── fachada-interativa-assets/   ← base + 4 destaques + 4 recortes (WebP)
+    │   └── partes-separadas/        ← as peças que deslizam para fora
     ├── video/               ← teaser (gitignored; sobe ao S3 com -WithVideo)
     └── thumbs/              ← espelha a árvore acima, 900 px
 ```
@@ -69,6 +70,7 @@ Os renders entregues somam **1,4 GB** (PNG/JPG de até 7500 px). Eles ficam em
 ./build_assets.ps1           # só o que falta
 ./build_assets.ps1 -Force    # tudo
 ./build_assets.ps1 -Brand    # inclui logo/grafismos/bg
+./build_assets.ps1 -Fachada  # inclui os assets da fachada interativa
 ```
 
 O de-para render → caminho final está em **`assets-map.tsv`** (TAB entre as colunas).
@@ -130,6 +132,77 @@ descrevem o que o desenho mostra:
 
 ---
 
+## Fachada Interativa
+
+Tela auto-suficiente que apresenta a torre e permite abrir a vista 360° de um
+pavimento. Passar o mouse numa faixa faz cross-fade da torre sólida para a versão
+com aquela faixa em **lâmina de vidro**; o clique trava a faixa e a **peça desliza
+para fora**, para o vão do quadro.
+
+### Assets — `assets/fachada-interativa-assets/` (WebP, quadro 1914 × 2500)
+
+| Arquivo | Papel |
+|---------|-------|
+| `fachada-padrao.webp` | torre sólida — estado de repouso |
+| `{4-11,12-17,18-23,24-29}-selected.webp` | torre com a faixa em vidro (camadas de cross-fade) |
+| `partes-separadas/{…}.webp` | recorte isolado de cada faixa — a peça que desliza |
+
+> **A torre ocupa a metade DIREITA do quadro**; a metade esquerda é o vão para onde
+> a peça desliza. O render da base vem só com a torre (957 px), então o build a
+> preenche à esquerda para todas as camadas compartilharem o mesmo canvas — é isso
+> que mantém tudo em registro. **16 MB de PNG → 1,8 MB em WebP.**
+
+A posição de cada peça (`.fi-band-img[data-band]` no CSS) foi calibrada por
+*template matching* contra a `fachada-padrao` e conferida sobrepondo a peça à sua
+camada `-selected` (a peça tem de tapar exatamente a lâmina de vidro):
+
+| Faixa | left | top | width |
+|-------|------|-----|-------|
+| `b24-29` | 60,55 % | 0,00 % | 29,83 % |
+| `b18-23` | 60,50 % | 20,04 % | 29,89 % |
+| `b12-17` | 59,51 % | 39,56 % | 31,03 % |
+| `b4-11` | 50,00 % | 58,56 % | 50,00 % |
+
+### Faixas e panoramas
+
+Faixas, de baixo para cima: **4-11 · 12-17 · 18-23 · 24-29**. O tour tem panorama
+só para **parte** dos pavimentos (a tabela entregue pela produção), então cada faixa
+lista apenas os que existem:
+
+| Setor | Pavimentos com vista 360° (idx diurno) |
+|-------|----------------------------------------|
+| **D** · 24º ao 29º | 29º=6 · 28º=9 · 27º=12 · 26º=15 · 25º=18 · 24º=21 |
+| **C** · 18º ao 23º | 23º=24 · 22º=27 · 21º=30 · 20º=33 · 18º=36 |
+| **B** · 12º ao 17º | 17º=39 · 16º=42 · 13º=45 · 12º=48 |
+| **A** · 4º ao 11º | 11º=51 · 8º=54 · 7º=57 · 5º=60 · 4º=63 |
+
+Sem panorama: 19º, 14º, 15º, 9º, 10º, 6º — simplesmente não aparecem na lista.
+
+Os índices **não são digitados um a um**: vêm de `CENAS` (a tabela pavimento → altura,
+na ordem do tour) com `IDX_BASE` e passo de 3. A altura de cada pavimento aparece no
+chip, abaixo do número. Trocar `IDX_BASE` desloca tudo junto.
+
+> **Vista Geral (120 m) = `LOC_IDX`**, destino do botão "Conheça a localização".
+
+### Período do dia
+
+Como no projeto anterior, cada cena existe em **trinca consecutiva** (diurno ·
+entardecer · noturno). A fachada manda sempre o índice **diurno** e o `inject.js`
+soma o período em `_goToPanorama`. Para conferir/forçar, use `AfloraPeriodo()` —
+detalhes no bloco 4 do `3dvista-snippets.md`.
+
+### Responsividade
+
+- **Desktop** — hover faz o cross-fade; o clique trava e a peça desliza para o vão
+  **à esquerda**, assentando depois da régua de pavimentos. O painel lateral lista
+  as vistas 360°.
+- **Mobile (≤ 820 px)** — fachada em tela cheia, toque direto nas regiões da torre
+  e um **bottom-sheet** com os pavimentos. O vão fica fora da tela, então a peça
+  **levanta no lugar** em vez de deslizar, e a torre sobe (`panTower`) para a faixa
+  escolhida não ficar atrás do popup.
+
+---
+
 ## Marca
 
 `assets/brand/` — os GIFs entregues vêm com **fundo branco**; o build aplica
@@ -158,6 +231,18 @@ para o logo não encostar no grafismo do canto.
 
 ## Cores e tipografia
 
+**Tipografia: Effra Trial**, em todos os papéis (UI e títulos). O arquivo é o
+**variável** (`assets/fonts/effra-trial-variable.ttf`, eixo `wght` 100–900) — um
+download de 475 KB cobre todos os pesos, e o `@font-face` tenta `local()` antes,
+então quem já tem a fonte instalada não baixa nada. Os três HTML não dependem mais
+do Google Fonts.
+
+> ⚠️ **Licença.** É a versão *Trial* da Effra. Licenças de avaliação normalmente
+> **não** cobrem uso em produção nem incorporação em site — a fonte está
+> auto-hospedada num bucket público. Antes de divulgar o tour, troque pelo arquivo
+> web da licença comercial (basta substituir o `.ttf` em `assets/fonts/`, o nome
+> da família no CSS continua o mesmo).
+
 | Token CSS | Valor | Papel |
 |-----------|-------|-------|
 | `--bg` | `#212D25` | verde profundo — cor primária |
@@ -167,8 +252,7 @@ para o logo não encostar no grafismo do canto.
 | `--accent` | `#999783` | sálvia — cor secundária / estado ativo |
 | `--accent-ink` | `#1A231D` | texto sobre o sálvia |
 | `--plan-paper` / `--plan-ink` | `#FBFAF6` / `#212D25` | papel e tinta dos cards de planta |
-| Fonte títulos | Cormorant Garamond | — |
-| Fonte UI | Inter | — |
+| `--font-sans` / `--font-serif` | `Effra Trial` | os dois tokens apontam para a mesma família |
 
 > Cards de plantas mantêm **fundo claro** (o desenho precisa), com texto verde.
 
@@ -179,14 +263,13 @@ para o logo não encostar no grafismo do canto.
 > Requer **AWS CLI** + `aws configure` (região `sa-east-1`).
 
 ```powershell
-./deploy.ps1               # sync completo (sem vídeo e sem fachada) + cache-control
+./deploy.ps1               # sync completo (sem o vídeo) + cache-control
 ./deploy.ps1 -QuickHtml    # atualiza só index.html e inject.js (rápido)
 ./deploy.ps1 -WithVideo    # inclui o teaser — necessário na 1ª vez / ao trocá-lo
-./deploy.ps1 -WithFachada  # inclui a fachada interativa (só quando remontada)
 ```
 
-Ficam fora do sync padrão: `_originais/`, `assets/video/`, `fachada-interativa.html`
-e `assets/fachada-interativa-assets/` (os `--exclude` também os protegem do `--delete`).
+Ficam fora do sync padrão: `_originais/` e `assets/video/` (os `--exclude` também os
+protegem do `--delete`).
 
 > **`--cache-control "no-cache,no-store,must-revalidate"`** no HTML/JS — garante que o
 > 3DVista nunca sirva uma versão cacheada da galeria ou do script.
@@ -214,6 +297,7 @@ e `assets/fachada-interativa-assets/` (os `--exclude` também os protegem do `--
 GaleriaImagens(1);      // abre galeria de imagens   · GaleriaImagens(0) fecha
 GaleriaPlantas(1);      // abre galeria de plantas    · GaleriaPlantas(0) fecha
 AbrirGaleriaVideos(1);  // abre o vídeo teaser         · AbrirGaleriaVideos(0) fecha
+AbrirFachada(this);     // abre a fachada interativa   · AbrirFachada(0) fecha
 ```
 
 Trechos prontos para colar em `3dvista-snippets.md`.
@@ -229,14 +313,14 @@ Trechos prontos para colar em `3dvista-snippets.md`.
 
 ## Pendências
 
-- **Fachada interativa** — `fachada-interativa.html` e
-  `assets/fachada-interativa-assets/` ainda são do projeto anterior (outra torre,
-  outro mapa de pavimentos). Estão **fora do deploy** até serem remontados com os
-  recortes do Aflora. As funções `AfloraPeriodo()` / `AfloraDebug()` no `inject.js`
-  já foram renomeadas, mas o deslocamento de período assume o tour montado em trincas
-  (diurno · entardecer · noturno) — **conferir o mapa de índices do tour do Aflora**
-  (bloco 5 do `3dvista-snippets.md`) antes de usar.
+- **Índices dos panoramas** — o mapa de `IDX_BASE`/`CENAS` em
+  `fachada-interativa.html` assume a mesma estrutura do projeto anterior
+  (0-2 backgrounds · 3-5 Vista Geral · daí em diante passo de 3). **Confirme no
+  tour** com o bloco 5 do `3dvista-snippets.md` antes de publicar; se a lista não
+  tiver os backgrounds, basta `IDX_BASE = 0`.
+- **Licença da Effra Trial** — trocar pelo arquivo web da licença comercial antes
+  de divulgar o tour (ver *Cores e tipografia*).
 - **`assets/video/`** — o teaser ainda não foi entregue. `video-gallery.html` aponta
   para `assets/video/teaser-aflora.mp4`; suba o arquivo com esse nome e rode
   `./deploy.ps1 -WithVideo`.
-- **Nomenclatura dos pavimentos** — confirmar com a incorporadora (ver acima).
+- **Nomenclatura dos pavimentos das plantas** — confirmar com a incorporadora (ver acima).

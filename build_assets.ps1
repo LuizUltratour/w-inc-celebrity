@@ -8,21 +8,23 @@
     assets/thumbs/<destino>.webp  miniatura da grade  (lado maior <=  900 px, q72)
 
   As plantas humanizadas recebem tratamento próprio: são recortadas todas com o
-  MESMO retângulo (PLAN_CROP abaixo) para (a) tirar a margem branca e (b) manter
-  os quatro pavimentos em registro — é isso que faz a ferramenta de sobreposição
-  da galeria funcionar. Mexer no recorte de um exige refazer os quatro.
+  MESMO retângulo (PLAN_CROP abaixo) para (a) tirar a margem branca, que comia
+  metade do card, e (b) manter os quatro pavimentos em registro, para o desenho
+  não "pular" ao trocar de aba. Mexer no recorte de um exige refazer os quatro.
 
   Uso:
     ./build_assets.ps1            # gera só o que falta
     ./build_assets.ps1 -Force     # regera tudo
     ./build_assets.ps1 -Brand     # regera também logo/grafismos/bg
+    ./build_assets.ps1 -Fachada   # regera os assets da fachada interativa
 
   Requisito: ffmpeg no PATH (https://ffmpeg.org). Sem outras dependências.
 #>
 
 param(
   [switch]$Force,
-  [switch]$Brand
+  [switch]$Brand,
+  [switch]$Fachada
 )
 
 $ErrorActionPreference = 'Stop'
@@ -90,14 +92,20 @@ if ($Brand) {
   # `colorkey`, que escurece o proprio sálvia do desenho.
   $key = 'format=rgba,lumakey=threshold=1.0:tolerance=0.12:softness=0.2'
 
+  # O GIF do logo vem com margem transparente (56 px a esquerda, 92 px no topo),
+  # o que desalinhava o logo do texto abaixo dele no cabecalho. Este recorte
+  # encosta o desenho nas bordas — mesmo retangulo no animado e no estatico,
+  # senao os dois deixam de casar.
+  $logoCrop = 'crop=979:315:54:90'
+
   # logo: `-loop 1` = toca UMA vez e congela no quadro final (a animacao escreve
   # o logo; em loop infinito ele apagaria e reescreveria para sempre no cabecalho)
-  & ffmpeg -v error -y -i "$Src/LOGO-ANIMADA.gif" -vf "$key,scale=720:-2:flags=lanczos" `
+  & ffmpeg -v error -y -i "$Src/LOGO-ANIMADA.gif" -vf "$key,$logoCrop,scale=720:-2:flags=lanczos" `
       -loop 1 -c:v libwebp_anim -quality 62 -compression_level 6 -method 4 'assets/brand/logo-animada.webp'
 
   # fallback estatico (prefers-reduced-motion): ultimo quadro da animacao
   & ffmpeg -v error -y -i "$Src/LOGO-ANIMADA.gif" `
-      -vf "select='eq(n\,240)',setpts=PTS-STARTPTS,$key,scale=720:-2:flags=lanczos" `
+      -vf "select='eq(n\,240)',setpts=PTS-STARTPTS,$key,$logoCrop,scale=720:-2:flags=lanczos" `
       -frames:v 1 -c:v libwebp -quality 88 'assets/brand/logo.webp'
 
   # grafismos: linhas que ondulam em ciclo fechado -> `-loop 0` (infinito)
@@ -106,4 +114,28 @@ if ($Brand) {
 
   & ffmpeg -v error -y -i "$Src/bg.png" -c:v libwebp -quality 72 -compression_level 6 -frames:v 1 'assets/brand/bg.webp'
   Write-Host 'Marca regerada.' -ForegroundColor Green
+}
+
+if ($Fachada) {
+  Write-Host 'Regerando assets da fachada interativa...' -ForegroundColor Green
+  $fs = "$Src/fachada-interativa"
+  $fd = 'assets/fachada-interativa-assets'
+  New-Item -ItemType Directory -Force -Path "$fd/partes-separadas" | Out-Null
+
+  # O quadro de trabalho e 1914 x 2500, com a TORRE na metade DIREITA e o vao
+  # da esquerda reservado para a peca que desliza. As imagens "-selected" ja
+  # vem nesse quadro; a base vem so com a torre (957 px), entao e preenchida
+  # a esquerda para todas as camadas compartilharem o mesmo canvas — e o que
+  # mantem as faixas em registro sobre a fachada.
+  & ffmpeg -v error -y -i "$fs/fachada-aflora.png" -vf 'pad=1914:2500:957:0:color=0x00000000' `
+      -c:v libwebp -quality 85 -compression_level 6 -frames:v 1 "$fd/fachada-padrao.webp"
+
+  foreach ($b in @('4-11', '12-17', '18-23', '24-29')) {
+    & ffmpeg -v error -y -i "$fs/fachada-aflora-$b.png" `
+        -c:v libwebp -quality 85 -compression_level 6 -frames:v 1 "$fd/$b-selected.webp"
+    & ffmpeg -v error -y -i "$fs/partes-separadas/$b.png" `
+        -c:v libwebp -quality 85 -compression_level 6 -frames:v 1 "$fd/partes-separadas/$b.webp"
+  }
+  Write-Host 'Fachada regerada (16 MB -> ~1,8 MB).' -ForegroundColor Green
+  Write-Host 'Se um recorte mudar de enquadramento, recalibre o left/top/width em fachada-interativa.html.' -ForegroundColor Yellow
 }

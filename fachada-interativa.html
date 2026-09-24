@@ -3,52 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Fachada Interativa — Veridian Patamares</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Fachada Interativa — Aflora Marista</title>
+  <link rel="preload" href="assets/fonts/effra-trial-variable.ttf" as="font" type="font/ttf" crossorigin>
   <style>
+    /* Effra Trial — arquivo VARIÁVEL (eixo wght 100–900): um download cobre
+       todos os pesos usados na tela. `local()` vem primeiro para quem já tem
+       a fonte instalada não baixar nada. */
+    @font-face {
+      font-family: 'Effra Trial';
+      src: local('Effra Trial'), local('Effra VF Trial'),
+           url('assets/fonts/effra-trial-variable.ttf') format('truetype-variations');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #F6EFE2;            /* off-white */
-      --surface: #EBE1CE;
-      --dark: #0B4F59;          /* petróleo Veridian */
-      --text-soft: rgba(11,79,89,0.55);
-      --border: rgba(11,79,89,0.14);
-      --border-strong: rgba(11,79,89,0.30);
-      --accent: #0B4F59;
-      --accent-soft: rgba(11,79,89,0.09);
-      --glow: rgba(16,116,130,0.55);
+      /* Aflora Marista · UP Incorporadora — verde profundo + sálvia */
+      --bg: #212D25;            /* verde Aflora — cor primária */
+      --surface: #2B382F;
+      --dark: #EFEEE6;          /* texto areia clara */
+      --text-soft: rgba(239,238,230,0.55);
+      --border: rgba(153,151,131,0.22);
+      --border-strong: rgba(153,151,131,0.45);
+      --accent: #999783;        /* sálvia — cor secundária */
+      --accent-ink: #1A231D;    /* texto sobre o sálvia */
+      --accent-soft: rgba(153,151,131,0.16);
+      --glow: rgba(153,151,131,0.55);
       --white: #FFFFFF;
-      --font-serif: 'Cormorant Garamond', Georgia, serif;
-      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-serif: 'Effra Trial', 'Effra', system-ui, sans-serif;
+      --font-sans: 'Effra Trial', 'Effra', system-ui, sans-serif;
       --ease: cubic-bezier(0.4, 0, 0.2, 1);
       --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
     }
 
-    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--dark); font-family: var(--font-sans); }
+    /* Empilhamento: fundo (body) → grafismos (z 1) → conteúdo (z 2). */
+    html, body {
+      height: 100%; overflow: hidden;
+      background: var(--bg) url('assets/brand/bg.webp') center / cover no-repeat;
+      color: var(--dark); font-family: var(--font-sans);
+    }
 
-    #fi-root { display: flex; flex-direction: column; height: 100vh; }
+    /* grafismos animados colados nos cantos (decorativos) */
+    .graf {
+      position: fixed; width: clamp(78px, 9vw, 150px); height: auto;
+      pointer-events: none; user-select: none; z-index: 1; opacity: 0.9;
+    }
+    #graf-tl { top: 0; left: 0; }
+    #graf-br { bottom: 0; right: 0; }
+    @media (max-width: 600px) { .graf { width: 68px; opacity: 0.75; } }
+
+    #fi-root { display: flex; flex-direction: column; height: 100vh; position: relative; z-index: 2; }
 
     /* ── HEADER ── */
     #fi-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 24px;
-      padding-top: max(12px, env(safe-area-inset-top));
-      padding-left: max(24px, env(safe-area-inset-left));
+      padding: 10px 24px;
+      padding-top: max(10px, env(safe-area-inset-top));
+      /* folga à esquerda para o grafismo do canto */
+      padding-left: max(clamp(92px, 10vw, 168px), env(safe-area-inset-left));
       padding-right: max(24px, env(safe-area-inset-right));
       border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 12px; z-index: 5;
     }
-    #fi-brand { display: flex; flex-direction: column; line-height: 1.1; }
-    #fi-brand .b-name { font-family: var(--font-serif); font-size: 20px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; }
+    #fi-brand { display: flex; flex-direction: column; line-height: 1.1; gap: 6px; }
+    #fi-logo, #fi-logo-static { height: clamp(42px, 4.1vw, 58px); width: auto; display: block; }
+    #fi-logo-static { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #fi-logo { display: none; }
+      #fi-logo-static { display: block; }
+    }
     #fi-brand .b-sub  { font-size: 9.5px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.5; margin-top: 3px; }
     #btn-close {
       width: 38px; height: 38px; border: 1px solid var(--border-strong); background: transparent; cursor: pointer;
       display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--dark);
       transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease); flex-shrink: 0;
     }
-    @media (hover: hover) { #btn-close:hover { background: var(--dark); color: var(--bg); border-color: var(--dark); } }
+    @media (hover: hover) { #btn-close:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); } }
 
     /* ── MAIN ── */
     #fi-main { flex: 1; min-height: 0; display: flex; }
@@ -58,21 +90,22 @@
       flex: 1; min-width: 0; position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
       background:
-        radial-gradient(120% 90% at 30% 8%, #FDFAF3 0%, #F6EFE2 45%, #E7DBC5 100%);
+        radial-gradient(120% 90% at 32% 8%, rgba(153,151,131,0.16) 0%, rgba(33,45,37,0.35) 45%, rgba(20,28,22,0.55) 100%);
     }
     /* névoa/horizonte sutil */
     #fi-stage::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
-      background: linear-gradient(to top, rgba(11,79,89,0.10), transparent);
+      background: linear-gradient(to top, rgba(0,0,0,0.30), transparent);
       pointer-events: none;
     }
 
-    /* torre: proporção da fachada completa (3086 x 2416) */
+    /* Quadro da fachada: 1914 x 2500. A TORRE ocupa a metade DIREITA
+       (x 957–1914); a metade esquerda é o vão para onde a peça desliza. */
     #fi-tower {
       position: relative;
-      height: 92%;
-      aspect-ratio: 3086 / 2416;
-      max-width: 92%;
+      height: 94%;
+      aspect-ratio: 1914 / 2500;
+      max-width: 96%;
       opacity: 0;
       transform: translateY(18px) scale(0.99);
       animation: towerIn 0.9s var(--ease) 0.1s forwards;
@@ -94,7 +127,7 @@
       object-fit: contain; object-position: center;
       opacity: 1; transition: opacity 0.45s var(--ease);
       pointer-events: none; user-select: none; -webkit-user-drag: none;
-      filter: drop-shadow(0 26px 42px rgba(5,46,52,0.26));
+      filter: drop-shadow(0 26px 42px rgba(0,0,0,0.45));
       z-index: 0;
     }
 
@@ -105,7 +138,7 @@
       object-fit: contain; object-position: center;
       opacity: 0; transition: opacity 0.45s var(--ease);
       pointer-events: none; user-select: none; -webkit-user-drag: none;
-      filter: drop-shadow(0 26px 42px rgba(5,46,52,0.26));
+      filter: drop-shadow(0 26px 42px rgba(0,0,0,0.45));
       z-index: 1;
     }
 
@@ -116,24 +149,27 @@
       opacity: 0;
       pointer-events: none; user-select: none; -webkit-user-drag: none;
       transition: opacity 0.45s var(--ease), transform 0.6s var(--spring), filter 0.4s var(--ease);
-      filter: drop-shadow(0 22px 36px rgba(5,46,52,0.30));
+      filter: drop-shadow(0 22px 36px rgba(0,0,0,0.50));
       will-change: transform, opacity;
       backface-visibility: hidden;
     }
-    /* Posições calibradas por template matching contra a fachada-padrao (3086 x 2416).
-       left/top/width em % do quadro; a torre ocupa a metade esquerda. */
-    .fi-band-img[data-band="b16-20"] { left: 15.29%; top:  0.00%; width: 34.71%; z-index: 5; }
-    .fi-band-img[data-band="b11-15"] { left: 15.81%; top: 29.97%; width: 33.60%; z-index: 4; }
-    .fi-band-img[data-band="b6-10"]  { left: 15.81%; top: 48.55%; width: 33.57%; z-index: 3; }
-    .fi-band-img[data-band="b2-5"]   { left: 15.91%; top: 65.07%; width: 34.09%; z-index: 2; }
+    /* Posições calibradas por template matching de cada recorte contra a
+       fachada-padrao. left/top/width em % do quadro de 1914 x 2500 — a torre
+       ocupa a metade DIREITA, então todo `left` já parte de 50 %.
+       Conferido sobrepondo cada peça à sua camada "-selected": a peça tapa
+       exatamente a lâmina de vidro. Trocar um recorte exige recalibrar. */
+    .fi-band-img[data-band="b24-29"] { left: 60.55%; top:  0.00%; width: 29.83%; z-index: 5; }
+    .fi-band-img[data-band="b18-23"] { left: 60.50%; top: 20.04%; width: 29.89%; z-index: 4; }
+    .fi-band-img[data-band="b12-17"] { left: 59.51%; top: 39.56%; width: 31.03%; z-index: 3; }
+    .fi-band-img[data-band="b4-11"]  { left: 50.00%; top: 58.56%; width: 50.00%; z-index: 2; }
 
     /* faixa em destaque: acima de tudo, sombra mais forte */
-    .fi-band-img.hero { z-index: 6; filter: drop-shadow(0 44px 66px rgba(5,46,52,0.48)); }
+    .fi-band-img.hero { z-index: 6; filter: drop-shadow(0 44px 66px rgba(0,0,0,0.62)); }
 
-    /* zonas clicáveis sobre a torre (metade esquerda) */
+    /* zonas clicáveis sobre a torre (metade DIREITA do quadro) */
     #fi-zones { position: absolute; inset: 0; z-index: 3; }
     .fi-zone {
-      position: absolute; left: 13%; width: 40%; cursor: pointer;
+      position: absolute; left: 58%; width: 34%; cursor: pointer;
       border-radius: 10px;
       transition: background 0.3s var(--ease);
     }
@@ -141,10 +177,10 @@
       content: attr(data-range);
       position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.9);
       white-space: nowrap; padding: 6px 14px; border-radius: 40px;
-      background: var(--dark); color: var(--bg);
+      background: var(--accent); color: var(--accent-ink);
       font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
       opacity: 0; transition: opacity 0.25s var(--ease), transform 0.25s var(--spring);
-      box-shadow: 0 8px 22px rgba(5,46,52,0.35); pointer-events: none;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.55); pointer-events: none;
     }
     @media (hover: hover) {
       .fi-zone:hover { background: radial-gradient(60% 55% at 45% 50%, var(--accent-soft), transparent 75%); }
@@ -156,14 +192,18 @@
       .fi-zone.is-active::before { opacity: 1; transform: translate(-50%,-50%) scale(1); }
     }
 
-    /* escala vertical de andares — à direita da silhueta do prédio */
+    /* escala vertical de andares — à ESQUERDA da silhueta (a torre está à
+       direita). Os rótulos crescem para a esquerda, por isso row-reverse. */
     #fi-scale {
-      position: absolute; top: 3%; bottom: 6%; left: 54%;
+      position: absolute; top: 3%; bottom: 8%; left: 56%;
       width: 1px; background: linear-gradient(to bottom, transparent, var(--border-strong) 10%, var(--border-strong) 90%, transparent);
       z-index: 2; pointer-events: none;
       opacity: 0; animation: fadeIn 0.8s ease 0.7s forwards;
     }
-    .fi-tick { position: absolute; left: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; }
+    .fi-tick {
+      position: absolute; right: 0; transform: translateY(-50%);
+      display: flex; flex-direction: row-reverse; align-items: center; gap: 8px;
+    }
     .fi-tick i { width: 9px; height: 1px; background: var(--border-strong); display: block; }
     .fi-tick span { font-size: 10px; letter-spacing: 0.08em; color: var(--text-soft); font-weight: 500; white-space: nowrap; }
 
@@ -172,9 +212,9 @@
       position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
       display: inline-flex; align-items: center; gap: 9px;
       padding: 9px 20px; border-radius: 40px;
-      background: var(--dark); color: var(--bg);
+      background: var(--accent); color: var(--accent-ink);
       font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
-      box-shadow: 0 10px 26px rgba(5,46,52,0.30); z-index: 4;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.50); z-index: 4;
       opacity: 0; animation: hintIn 0.6s var(--spring) 1s forwards;
       transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
     }
@@ -187,37 +227,37 @@
     /* ── PANEL ── */
     #fi-panel {
       width: 380px; flex-shrink: 0; border-left: 1px solid var(--border);
-      background: linear-gradient(180deg, #FBF6EC, #EFE7D7);
+      background: linear-gradient(180deg, rgba(43,56,47,0.96), rgba(26,35,29,0.98));
       display: flex; flex-direction: column; padding: 22px 22px 0; overflow-y: auto;
     }
     #fi-panel::-webkit-scrollbar { width: 5px; }
     #fi-panel::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
     .fi-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-soft); }
-    .fi-h1 { font-family: var(--font-serif); font-size: 23px; font-weight: 400; line-height: 1.1; margin-top: 4px; }
+    .fi-h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 300; letter-spacing: 0.01em; line-height: 1.1; margin-top: 4px; }
     .fi-lead { font-size: 11.5px; line-height: 1.5; color: var(--text-soft); margin-top: 8px; }
 
     /* seletor de faixas */
     #fi-bands { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
     .fi-band {
       position: relative; text-align: left; cursor: pointer;
-      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.35);
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.05);
       border-radius: 14px; padding: 11px 14px; color: var(--dark);
       transition: border-color 0.25s var(--ease), background 0.25s var(--ease), transform 0.2s var(--ease), box-shadow 0.25s var(--ease);
       overflow: hidden;
     }
-    @media (hover: hover) { .fi-band:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 26px rgba(5,46,52,0.14); } }
+    @media (hover: hover) { .fi-band:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 26px rgba(0,0,0,0.35); } }
     .fi-band .r { font-size: 15px; font-weight: 600; letter-spacing: 0.01em; display: flex; align-items: center; gap: 10px; }
     .fi-band .r .n { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border-strong); font-size: 11px; font-weight: 600; flex-shrink: 0; transition: background 0.25s, color 0.25s, border-color 0.25s; }
     .fi-band .h { font-size: 11px; color: var(--text-soft); margin-top: 4px; letter-spacing: 0.02em; }
     .fi-band .arrow { position: absolute; right: 14px; top: 50%; transform: translateY(-50%) translateX(-4px); opacity: 0; transition: opacity 0.25s, transform 0.25s; }
     @media (hover: hover) { .fi-band:hover .arrow { opacity: 0.6; transform: translateY(-50%); } }
     .fi-band.active {
-      background: var(--dark); color: var(--bg); border-color: var(--dark);
-      box-shadow: 0 14px 30px rgba(5,46,52,0.30);
+      background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.50);
     }
     .fi-band.active .h { color: rgba(246,239,226,0.75); }
-    .fi-band.active .r .n { background: var(--bg); color: var(--dark); border-color: var(--bg); }
+    .fi-band.active .r .n { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
     .fi-band.active .arrow { opacity: 0; }
     #fi-bands.has-active .fi-band:not(.active) { opacity: 0.5; }
     @media (hover: hover) { #fi-bands.has-active .fi-band:not(.active):hover { opacity: 1; } }
@@ -234,7 +274,7 @@
     #fi-chips { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .fi-chip {
       position: relative; aspect-ratio: 1; border-radius: 50%; cursor: pointer;
-      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.4); color: var(--dark);
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.06); color: var(--dark);
       display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1;
       font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
       transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.2s var(--spring), box-shadow 0.22s;
@@ -242,14 +282,14 @@
     }
     @keyframes chipIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
     /* andar com vista disponível = preenchido (claramente clicável) */
-    .fi-chip.enabled { background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: 0 8px 20px rgba(5,46,52,0.22); }
-    @media (hover: hover) { .fi-chip.enabled:hover { transform: translateY(-3px) scale(1.06); box-shadow: 0 14px 28px rgba(5,46,52,0.34); } }
+    .fi-chip.enabled { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.40); }
+    @media (hover: hover) { .fi-chip.enabled:hover { transform: translateY(-3px) scale(1.06); box-shadow: 0 14px 28px rgba(0,0,0,0.52); } }
     .fi-chip.enabled::after {
       content: ''; position: absolute; inset: -5px; border-radius: 50%;
       border: 1px solid var(--accent); opacity: 0; transition: opacity 0.25s;
     }
     @media (hover: hover) { .fi-chip.enabled:hover::after { opacity: 0.4; } }
-    .fi-chip .go { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); font-size: 7.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-soft); font-weight: 600; white-space: nowrap; }
+    .fi-chip .go { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); font-size: 8.5px; letter-spacing: 0.06em; color: var(--text-soft); font-weight: 600; white-space: nowrap; }
     .fi-chip.soon { opacity: 0.42; cursor: not-allowed; }
     .fi-chip .soon-tag { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-soft); font-weight: 500; }
     .fi-chip.cob { font-size: 10px; letter-spacing: 0; }
@@ -273,7 +313,7 @@
       display: flex; flex-direction: column;
       padding: 22px 22px 16px;
       /* fade suave até a cor exata do fim do painel — sem emenda ao rolar */
-      background: linear-gradient(180deg, rgba(239,231,215,0) 0, #EFE7D7 22px);
+      background: linear-gradient(180deg, rgba(26,35,29,0) 0, rgba(26,35,29,0.98) 22px);
     }
     .fi-foot { padding-top: 10px; font-size: 10px; letter-spacing: 0.05em; color: var(--text-soft); opacity: 0.7; }
 
@@ -281,15 +321,15 @@
     #fi-modal { display: none; position: fixed; inset: 0; z-index: 50; }
     #fi-modal.open { display: block; }
     #fi-modal-backdrop {
-      position: absolute; inset: 0; background: rgba(4,36,41,0.45);
+      position: absolute; inset: 0; background: rgba(12,18,14,0.62);
       opacity: 0; transition: opacity 0.3s var(--ease); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
     }
     #fi-modal.open #fi-modal-backdrop { opacity: 1; }
     #fi-modal-card {
       position: absolute; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(180deg, #FBF6EC, #EFE7D7);
+      background: linear-gradient(180deg, rgba(43,56,47,0.98), rgba(26,35,29,1));
       border-top-left-radius: 22px; border-top-right-radius: 22px;
-      box-shadow: 0 -18px 44px rgba(5,46,52,0.30);
+      box-shadow: 0 -18px 44px rgba(0,0,0,0.50);
       padding: 20px 20px calc(18px + env(safe-area-inset-bottom));
       padding-left: max(20px, env(safe-area-inset-left));
       padding-right: max(20px, env(safe-area-inset-right));
@@ -303,26 +343,26 @@
     }
     #fi-modal-close {
       position: absolute; top: 12px; right: 12px; width: 40px; height: 40px;
-      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.5); border-radius: 50%;
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.07); border-radius: 50%;
       display: flex; align-items: center; justify-content: center; color: var(--dark); cursor: pointer;
     }
     #fi-modal .m-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-soft); }
-    #fi-modal-title { font-family: var(--font-serif); font-size: 26px; font-weight: 400; line-height: 1.1; margin-top: 4px; }
+    #fi-modal-title { font-family: var(--font-serif); font-size: 24px; font-weight: 300; letter-spacing: 0.01em; line-height: 1.1; margin-top: 4px; }
     #fi-modal-sub { font-size: 12.5px; line-height: 1.5; color: var(--text-soft); margin-top: 6px; }
     #fi-modal-chips { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .fi-mchip {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       min-height: 62px; padding: 10px 8px; border-radius: 14px; cursor: pointer;
-      border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
-      box-shadow: 0 8px 20px rgba(5,46,52,0.20);
+      border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.40);
       opacity: 0; animation: chipIn 0.4s var(--spring) forwards;
       transition: transform 0.15s var(--ease);
     }
     .fi-mchip:active { transform: scale(0.96); }
     .fi-mchip .mlabel { font-size: 16px; font-weight: 600; letter-spacing: 0.01em; }
-    .fi-mchip .mcap { font-size: 9px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+    .fi-mchip .mcap { font-size: 9.5px; font-weight: 500; letter-spacing: 0.04em; opacity: 0.85; }
     .fi-mchip.soon {
-      background: rgba(255,255,255,0.4); color: var(--text-soft); border-color: var(--border-strong);
+      background: rgba(255,255,255,0.05); color: var(--text-soft); border-color: var(--border-strong);
       box-shadow: none; cursor: not-allowed;
     }
 
@@ -333,36 +373,36 @@
       font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
       padding: 12px 18px; border-radius: 40px; transition: background 0.22s var(--ease), color 0.22s var(--ease);
     }
-    @media (hover: hover) { .fi-loc-btn:hover { background: var(--accent); color: var(--bg); } }
+    @media (hover: hover) { .fi-loc-btn:hover { background: var(--accent); color: var(--accent-ink); } }
     #fi-loc-desktop { width: 100%; }
     #fi-loc-mobile {
       display: none; position: absolute; z-index: 4;
       left: 50%; transform: translateX(-50%);
       bottom: calc(16px + env(safe-area-inset-bottom));
-      background: var(--dark); color: var(--bg); border-color: var(--dark);
-      box-shadow: 0 10px 26px rgba(5,46,52,0.32);
+      background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.50);
     }
 
     /* ── MOBILE ── */
     @media (max-width: 820px) {
       #fi-panel { display: none; }              /* fachada em tela cheia */
       #fi-main { flex-direction: column; }
-      #fi-stage { flex: 1; height: auto; align-items: flex-start; justify-content: flex-start; }
+      #fi-stage { flex: 1; height: auto; align-items: flex-start; justify-content: center; }
       #fi-scale { display: none; }              /* régua atrapalha na tela cheia */
       #btn-close { width: 44px; height: 44px; } /* alvo de toque confortável */
       #fi-loc-mobile { display: inline-flex; }  /* botão de localização fixo */
       #fi-hint { bottom: calc(74px + env(safe-area-inset-bottom)); } /* acima do botão */
 
-      /* A torre ocupa só ~37% da largura do quadro (o resto é o vão para onde a
-         peça desliza no desktop). Limitando o quadro à tela, ela sairia
-         minúscula — então o quadro preenche a ALTURA e desliza para a esquerda,
+      /* A torre ocupa só a metade DIREITA do quadro (a esquerda é o vão para
+         onde a peça desliza no desktop). Limitando o quadro à tela, ela sairia
+         minúscula — então o quadro preenche a ALTURA e desliza para a direita,
          deixando a torre grande e centralizada. O vão fica fora da tela: por
          isso, no toque, a peça levanta no lugar em vez de deslizar (ver JS). */
       #fi-tower {
         height: 100%;
         width: auto;
         max-width: none;
-        margin-left: -35%;   /* % resolve sobre a largura do palco */
+        margin-left: -50%;   /* % resolve sobre a largura do palco */
       }
 
       /* Com left:50% a largura disponível vira metade do palco e o rótulo
@@ -379,8 +419,13 @@
       #fi-brand .b-sub { font-size: 10.5px; }
     }
     @media (max-width: 480px) {
-      #fi-header { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
-      #fi-brand .b-name { font-size: 17px; }
+      /* mantém a folga do grafismo do canto — sem ela o logo passa por cima dele */
+      #fi-header {
+        padding: 8px 14px;
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-left: max(84px, env(safe-area-inset-left));
+      }
+      #fi-logo, #fi-logo-static { height: 34px; }
       #fi-modal-chips { grid-template-columns: repeat(2, 1fr); }
     }
 
@@ -391,10 +436,15 @@
 </head>
 <body>
 
+<!-- Grafismos animados encostados nos cantos (decorativos) -->
+<img class="graf" id="graf-tl" src="assets/brand/graf-superior-esquerdo.webp" alt="" aria-hidden="true">
+<img class="graf" id="graf-br" src="assets/brand/graf-inferior-direito.webp" alt="" aria-hidden="true">
+
 <div id="fi-root">
   <header id="fi-header">
     <div id="fi-brand">
-      <span class="b-name">Veridian</span>
+      <img id="fi-logo"        src="assets/brand/logo-animada.webp" alt="Aflora Marista by UP">
+      <img id="fi-logo-static" src="assets/brand/logo.webp" alt="Aflora Marista by UP">
       <span class="b-sub">Fachada Interativa</span>
     </div>
     <button id="btn-close" title="Fechar" aria-label="Fechar">
@@ -406,7 +456,7 @@
     <!-- STAGE -->
     <div id="fi-stage">
       <div id="fi-tower">
-        <img class="fi-placeholder" id="fi-ph" alt="Fachada Veridian Patamares" draggable="false">
+        <img class="fi-placeholder" id="fi-ph" alt="Fachada do Aflora Marista" draggable="false">
         <!-- 3 faixas (partes separadas) injetadas via JS por cima -->
         <div id="fi-scale"></div>
         <div id="fi-zones"></div>
@@ -420,7 +470,7 @@
 
     <!-- PANEL -->
     <aside id="fi-panel">
-      <span class="fi-eyebrow">Veridian Patamares</span>
+      <span class="fi-eyebrow">Aflora Marista</span>
       <h1 class="fi-h1">Explore a setorização da torre</h1>
       <p class="fi-lead">Escolha um setor para destacar e abrir a vista 360° de um pavimento.</p>
 
@@ -458,7 +508,7 @@
     <button id="fi-modal-close" aria-label="Fechar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
-    <span class="m-eyebrow">Veridian Patamares</span>
+    <span class="m-eyebrow">Aflora Marista</span>
     <h2 id="fi-modal-title">Faixa</h2>
     <p id="fi-modal-sub">Toque em um pavimento para abrir a vista 360° correspondente.</p>
     <div id="fi-modal-chips"></div>
@@ -476,50 +526,72 @@
 var ASSETS = 'assets/fachada-interativa-assets/';
 var PARTS  = ASSETS + 'partes-separadas/';
 
-// Índice da VISTA GERAL — destino do botão "Conheça a localização".
-// Aponta para a variante DIURNA; o inject.js soma o período atual, então
-// o botão cai em 3 (diurno) · 4 (entardecer) · 5 (noturno).
-// Estrutura do tour: 0-2 backgrounds de período · 3-5 vistas gerais · 6+ pavimentos.
-var LOC_IDX = 3;
+// ══════════════════════════════════════════════════════════════════
+//  MAPA DE PANORAMAS DO TOUR
+//  O tour do Aflora só tem panorama para PARTE dos pavimentos — a lista
+//  abaixo é exatamente a tabela entregue pela produção (pavimento → altura).
+//  Cada cena existe em trinca consecutiva: diurno · entardecer · noturno.
+//  A fachada manda sempre o índice DIURNO e o inject.js soma o período.
+//
+//  Estrutura assumida (a mesma do projeto anterior):
+//     0-2   backgrounds de período
+//     3-5   Vista Geral (120 m)
+//     6-8   29º   ·  9-11  28º  ·  12-14 27º  …  (passo de 3, de cima p/ baixo)
+//
+//  ⚠️ CONFIRA no tour antes de publicar: rode o bloco 5 do
+//  `3dvista-snippets.md` no console para listar as cenas com seus índices.
+//  Se a lista começar sem os backgrounds, basta trocar IDX_BASE para 0 —
+//  todos os pavimentos se deslocam junto, porque os índices são derivados.
+// ══════════════════════════════════════════════════════════════════
+var IDX_BASE = 3;    // índice (diurno) da primeira cena da lista abaixo
+var IDX_STEP = 3;    // diurno · entardecer · noturno
 
-// Mapeamento pavimento → índice do panorama:
-// Rooftop = 6 e, daí para baixo, passo de 3 (20º=9, 19º=12, 18º=15 …).
+// Ordem das cenas no tour, de cima para baixo, com a altura de cada uma.
+var CENAS = [
+  ['geral', '120 m'],
+  ['29',  '90 m'], ['28', '86 m'], ['27', '83 m'], ['26', '80 m'], ['25', '77 m'], ['24', '74 m'],
+  ['23',  '71 m'], ['22', '68 m'], ['21', '65 m'], ['20', '62 m'],
+  ['18',  '56 m'], ['17', '53 m'], ['16', '50 m'],
+  ['13',  '41 m'], ['12', '38 m'], ['11', '35 m'],
+  ['8',   '26 m'], ['7',  '23 m'],
+  ['5',   '17 m'], ['4',  '14 m']
+];
+
+var IDX = {}, ALT = {};
+CENAS.forEach(function (c, i) { IDX[c[0]] = IDX_BASE + IDX_STEP * i; ALT[c[0]] = c[1]; });
+
+// Atalho: monta o chip de um pavimento a partir do número.
+function pav(n) { return { label: n + 'º', alt: ALT[n], idx: IDX[n] }; }
+
+// Índice da VISTA GERAL — destino do botão "Conheça a localização".
+var LOC_IDX = IDX['geral'];
+
+// Faixas da torre, de cima para baixo. `zone` é a área tocável sobre a
+// silhueta (em % da altura do quadro) e bate com o topo de cada peça.
 var FI = {
   full: ASSETS + 'fachada-padrao.webp',   // fachada completa (base em repouso)
   bands: [
-    { id:'b16-20', n:'D', range:'Rooftop | 16º ao 20º Pavimento', hint:'Rooftop e pavimentos altos',
-      seg: PARTS + '16-20.webp', sel: ASSETS + '16-20-selected.webp', zone:[0, 32],
-      floors:[
-        { label:'Rooftop', idx:6, cob:true },
-        { label:'20º', idx:9 }, { label:'19º', idx:12 }, { label:'18º', idx:15 },
-        { label:'17º', idx:18 }, { label:'16º', idx:21 }
-      ]
+    { id:'b24-29', n:'D', range:'24º ao 29º Pavimento', hint:'Pavimentos altos — 74 m a 90 m',
+      seg: PARTS + '24-29.webp', sel: ASSETS + '24-29-selected.webp', zone:[2, 20],
+      floors:[ pav('29'), pav('28'), pav('27'), pav('26'), pav('25'), pav('24') ]
     },
-    { id:'b11-15', n:'C', range:'11º ao 15º Pavimento', hint:'Pavimentos intermediários',
-      seg: PARTS + '11-15.webp', sel: ASSETS + '11-15-selected.webp', zone:[32, 48],
-      floors:[
-        { label:'15º', idx:24 }, { label:'14º', idx:27 }, { label:'13º', idx:30 },
-        { label:'12º', idx:33 }, { label:'11º', idx:36 }
-      ]
+    { id:'b18-23', n:'C', range:'18º ao 23º Pavimento', hint:'Pavimentos altos — 56 m a 71 m',
+      seg: PARTS + '18-23.webp', sel: ASSETS + '18-23-selected.webp', zone:[20, 39.6],
+      floors:[ pav('23'), pav('22'), pav('21'), pav('20'), pav('18') ]
     },
-    { id:'b6-10', n:'B', range:'6º ao 10º Pavimento', hint:'Pavimentos intermediários',
-      seg: PARTS + '6-10.webp', sel: ASSETS + '6-10-selected.webp', zone:[48, 65],
-      floors:[
-        { label:'10º', idx:39 }, { label:'9º', idx:42 }, { label:'8º', idx:45 },
-        { label:'7º', idx:48 }, { label:'6º', idx:51 }
-      ]
+    { id:'b12-17', n:'B', range:'12º ao 17º Pavimento', hint:'Pavimentos intermediários — 38 m a 53 m',
+      seg: PARTS + '12-17.webp', sel: ASSETS + '12-17-selected.webp', zone:[39.6, 58.6],
+      floors:[ pav('17'), pav('16'), pav('13'), pav('12') ]
     },
-    { id:'b2-5', n:'A', range:'2º ao 5º Pavimento', hint:'Pavimentos baixos',
-      seg: PARTS + '2-5.webp', sel: ASSETS + '2-5-selected.webp', zone:[65, 92],
-      floors:[
-        { label:'5º', idx:54 }, { label:'4º', idx:57 },
-        { label:'3º', idx:60 }, { label:'2º', idx:63 }
-      ]
+    { id:'b4-11', n:'A', range:'4º ao 11º Pavimento', hint:'Pavimentos iniciais — 14 m a 35 m',
+      seg: PARTS + '4-11.webp', sel: ASSETS + '4-11-selected.webp', zone:[58.6, 84],
+      floors:[ pav('11'), pav('8'), pav('7'), pav('5'), pav('4') ]
     }
   ],
-  // marcadores da régua vertical (top em % da altura da régua) — alinhados aos setores
-  ticks: [ {label:'Rooftop', top:4}, {label:'20º', top:14}, {label:'15º', top:32},
-           {label:'10º', top:52}, {label:'5º', top:72}, {label:'2º', top:86} ]
+  // marcadores da régua vertical (top em % da altura da régua)
+  ticks: [ {label:'29º · 90 m', top:3}, {label:'24º · 74 m', top:19},
+           {label:'18º · 56 m', top:39}, {label:'12º · 38 m', top:58},
+           {label:'4º · 14 m',  top:82} ]
 };
 
 var $ = function (s, r) { return (r||document).querySelector(s); };
@@ -661,27 +733,27 @@ function slidePiece(id) {
   // torre desloca para a faixa não ficar atrás do popup de pavimentos.
   if (isMobile()) {
     el.style.transition = 'opacity 0.3s var(--ease), transform 0.55s cubic-bezier(0.22,1,0.3,1)';
-    el.style.transform = 'translate(2%, -3.5%) scale(1.07)';
+    el.style.transform = 'translate(-3%, -3.5%) scale(1.07)';
     panTower(el);
     return;
   }
 
-  // A peça assenta DEPOIS da régua de pavimentos (linha + rótulos), senão cobre os
-  // números.
+  // O vão do quadro fica à ESQUERDA da torre, então a peça assenta lá — antes
+  // da régua de pavimentos (linha + rótulos), senão cobriria os números.
   var w = el.offsetWidth * 1.12;              // largura final (com o scale do destaque)
   var sc = elScale.getBoundingClientRect();
   var left;
   if (sc.height > 0) {
-    var clear = sc.right;
+    var clear = sc.left;
     Array.prototype.forEach.call(elScale.children, function (t) {
       var r = t.getBoundingClientRect();
-      if (r.right > clear) clear = r.right;   // o rótulo mais largo manda
+      if (r.left < clear) clear = r.left;     // o rótulo mais largo manda
     });
-    left = clear + 26;                        // respiro entre régua e peça
+    left = clear - 26 - w;                    // respiro entre peça e régua
   } else {
-    left = stage.left + stage.width * 0.66 - w / 2;
+    left = stage.left + stage.width * 0.28 - w / 2;
   }
-  left = Math.min(left, stage.right - 16 - w);  // nunca vaza pela direita do palco
+  left = Math.max(left, stage.left + 16);     // nunca vaza pela esquerda do palco
 
   var dx = (left + w / 2) - cx;
   var dy = (stage.top + stage.height * 0.50) - cy;
@@ -722,9 +794,11 @@ function updatePanel(b) {
     var c = document.createElement('button');
     c.className = 'fi-chip ' + (f.idx != null ? 'enabled' : 'soon') + (f.cob ? ' cob' : '');
     c.style.animationDelay = (0.04 * i) + 's';
-    c.innerHTML = f.label + (f.idx == null ? '<span class="soon-tag">em breve</span>' : '<span class="go">ver vista</span>');
+    c.innerHTML = f.label +
+      (f.idx == null ? '<span class="soon-tag">em breve</span>'
+                     : '<span class="go">' + (f.alt || 'ver vista') + '</span>');
     if (f.idx != null) {
-      c.title = 'Abrir vista 360° — ' + f.label;
+      c.title = 'Abrir vista 360° — ' + f.label + (f.alt ? ' · ' + f.alt : '');
       c.addEventListener('click', function () { goToPanorama(f.idx); });
     } else {
       c.title = f.label + ' — vista em breve';
@@ -743,7 +817,9 @@ function renderModalFloors(b) {
     c.className = 'fi-mchip' + (f.idx == null ? ' soon' : '');
     c.style.animationDelay = (0.03 * i) + 's';
     c.innerHTML = '<span class="mlabel">' + f.label + '</span>' +
-                  '<span class="mcap">' + (f.idx == null ? 'em breve' : 'ver vista 360°') + '</span>';
+                  '<span class="mcap">' +
+                  (f.idx == null ? 'em breve' : (f.alt ? f.alt + ' · vista 360°' : 'ver vista 360°')) +
+                  '</span>';
     if (f.idx != null) {
       c.addEventListener('click', function () { goToPanorama(f.idx); });
     } else {

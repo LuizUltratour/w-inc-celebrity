@@ -5,8 +5,6 @@
     ./deploy.ps1             # sync completo + cache-control no HTML/JS
     ./deploy.ps1 -QuickHtml  # atualiza só index.html e inject.js (rápido)
     ./deploy.ps1 -WithVideo  # inclui o vídeo teaser no sync (arquivo grande)
-    ./deploy.ps1 -WithFachada # inclui a fachada interativa (ver README: ainda
-                              # carrega os assets do projeto anterior)
 
   Pré-requisitos (uma única vez):
     1. AWS CLI instalado  -> https://aws.amazon.com/cli/
@@ -15,8 +13,7 @@
 
 param(
   [switch]$QuickHtml,
-  [switch]$WithVideo,
-  [switch]$WithFachada
+  [switch]$WithVideo
 )
 
 $ErrorActionPreference = 'Stop'
@@ -89,18 +86,6 @@ else {
     Write-Host 'Sync completo para o S3 (sem o video)...' -ForegroundColor Green
   }
 
-  # A fachada interativa ainda esta com os assets do projeto ANTERIOR (torre
-  # diferente) e com o mapeamento de pavimentos antigo. Fica fora do sync ate
-  # ser remontada — use -WithFachada quando ela estiver pronta.
-  $fachadaExclude = @(
-    '--exclude', 'fachada-interativa.html',
-    '--exclude', 'assets/fachada-interativa-assets/*'
-  )
-  if ($WithFachada) {
-    Write-Host 'Incluindo a fachada interativa no sync...' -ForegroundColor Yellow
-    $fachadaExclude = @()
-  }
-
   aws s3 sync . "$Bucket/" `
     --exclude ".git/*" --exclude ".claude/*" --exclude "memory/*" `
     --exclude "_originais/*" `
@@ -108,7 +93,7 @@ else {
     --exclude ".gitignore" --exclude "assets-map.tsv" `
     --exclude "README.md" --exclude ".gitattributes" --exclude "*.md" `
     --exclude "*.pdf" --exclude "Thumbs.db" --exclude "*/Thumbs.db" `
-    @videoExclude @fachadaExclude `
+    @videoExclude `
     --delete
 
   # HTML/JS precisam de cache-control para o 3DVista nunca servir versao cacheada
@@ -116,7 +101,7 @@ else {
   Copy-Html 'index.html'
   Copy-Html 'inject.js'
   Copy-Html 'video-gallery.html'
-  if ($WithFachada) { Copy-Html 'fachada-interativa.html' }
+  Copy-Html 'fachada-interativa.html'
 }
 
 Write-Host 'Deploy concluido.' -ForegroundColor Green

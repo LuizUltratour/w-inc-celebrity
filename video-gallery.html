@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vídeo — Aflora Marista</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/effra-trial-variable.ttf" as="font" type="font/ttf" crossorigin>
   <style>
+    /* Effra Trial — arquivo VARIÁVEL (eixo wght 100–900): um download cobre
+       todos os pesos usados na tela. `local()` vem primeiro para quem já tem
+       a fonte instalada não baixar nada. */
+    @font-face {
+      font-family: 'Effra Trial';
+      src: local('Effra Trial'), local('Effra VF Trial'),
+           url('assets/fonts/effra-trial-variable.ttf') format('truetype-variations');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -19,8 +29,8 @@
       --accent:        #999783;   /* sálvia — cor secundária */
       --accent-ink:    #1A231D;
       --video-bg:      #161E18;   /* palco do vídeo */
-      --font-serif:    'Cormorant Garamond', Georgia, serif;
-      --font-sans:     'Inter', system-ui, sans-serif;
+      --font-serif:    'Effra Trial', 'Effra', system-ui, sans-serif;
+      --font-sans:     'Effra Trial', 'Effra', system-ui, sans-serif;
       --ease:          cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -75,7 +85,7 @@
     }
     /* mesma escala do cabeçalho da galeria, um degrau menor porque aqui
        o logo divide o bloco com a linha "Teaser de Lançamento" */
-    #vg-logo, #vg-logo-static { height: clamp(66px, 6.5vw, 92px); width: auto; display: block; }
+    #vg-logo, #vg-logo-static { height: clamp(42px, 4.1vw, 58px); width: auto; display: block; }
     #vg-logo-static { display: none; }
     @media (prefers-reduced-motion: reduce) {
       #vg-logo { display: none; }
@@ -144,7 +154,7 @@
 
     @media (max-width: 600px) {
       #vg-header { padding: 8px 14px 8px 84px; }
-      #vg-logo, #vg-logo-static { height: 50px; }
+      #vg-logo, #vg-logo-static { height: 34px; }
       #vg-stage { padding: 0; }
     }
 
