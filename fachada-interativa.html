@@ -67,14 +67,16 @@
       padding-right: max(24px, env(safe-area-inset-right));
       border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 12px; z-index: 5;
     }
-    #fi-brand { display: flex; flex-direction: column; line-height: 1.1; gap: 6px; }
-    #fi-logo, #fi-logo-static { height: clamp(42px, 4.1vw, 58px); width: auto; display: block; }
+    /* Só o logo no cabeçalho — sem a linha "Fachada Interativa" embaixo. O
+       `align-items: center` do #fi-header já o centraliza na faixa; o `flex`
+       aqui é só para o bloco não herdar o baseline da imagem. */
+    #fi-brand { display: flex; align-items: center; }
+    #fi-logo, #fi-logo-static { height: clamp(46px, 4.6vw, 64px); width: auto; display: block; }
     #fi-logo-static { display: none; }
     @media (prefers-reduced-motion: reduce) {
       #fi-logo { display: none; }
       #fi-logo-static { display: block; }
     }
-    #fi-brand .b-sub  { font-size: 9.5px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.5; margin-top: 3px; }
     #btn-close {
       width: 38px; height: 38px; border: 1px solid var(--border-strong); background: transparent; cursor: pointer;
       display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--dark);
@@ -416,7 +418,6 @@
        desktop, só garante o alvo de toque do fechar e o rótulo legível */
     @media (max-width: 900px), (max-height: 480px) {
       #btn-close { width: 44px; height: 44px; }
-      #fi-brand .b-sub { font-size: 10.5px; }
     }
     @media (max-width: 480px) {
       /* mantém a folga do grafismo do canto — sem ela o logo passa por cima dele */
@@ -445,7 +446,6 @@
     <div id="fi-brand">
       <img id="fi-logo"        src="assets/brand/logo-animada.webp" alt="Aflora Marista by UP">
       <img id="fi-logo-static" src="assets/brand/logo.webp" alt="Aflora Marista by UP">
-      <span class="b-sub">Fachada Interativa</span>
     </div>
     <button id="btn-close" title="Fechar" aria-label="Fechar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -571,19 +571,19 @@ var LOC_IDX = IDX['geral'];
 var FI = {
   full: ASSETS + 'fachada-padrao.webp',   // fachada completa (base em repouso)
   bands: [
-    { id:'b24-29', n:'D', range:'24º ao 29º Pavimento', hint:'Pavimentos altos — 74 m a 90 m',
+    { id:'b24-29', n:'D', range:'24º ao 29º Pavimento', hint:'Topo da torre',
       seg: PARTS + '24-29.webp', sel: ASSETS + '24-29-selected.webp', zone:[2, 20],
       floors:[ pav('29'), pav('28'), pav('27'), pav('26'), pav('25'), pav('24') ]
     },
-    { id:'b18-23', n:'C', range:'18º ao 23º Pavimento', hint:'Pavimentos altos — 56 m a 71 m',
+    { id:'b18-23', n:'C', range:'18º ao 23º Pavimento', hint:'Pavimentos altos',
       seg: PARTS + '18-23.webp', sel: ASSETS + '18-23-selected.webp', zone:[20, 39.6],
       floors:[ pav('23'), pav('22'), pav('21'), pav('20'), pav('18') ]
     },
-    { id:'b12-17', n:'B', range:'12º ao 17º Pavimento', hint:'Pavimentos intermediários — 38 m a 53 m',
+    { id:'b12-17', n:'B', range:'12º ao 17º Pavimento', hint:'Pavimentos intermediários',
       seg: PARTS + '12-17.webp', sel: ASSETS + '12-17-selected.webp', zone:[39.6, 58.6],
       floors:[ pav('17'), pav('16'), pav('13'), pav('12') ]
     },
-    { id:'b4-11', n:'A', range:'4º ao 11º Pavimento', hint:'Pavimentos iniciais — 14 m a 35 m',
+    { id:'b4-11', n:'A', range:'4º ao 11º Pavimento', hint:'Pavimentos iniciais',
       seg: PARTS + '4-11.webp', sel: ASSETS + '4-11-selected.webp', zone:[58.6, 84],
       floors:[ pav('11'), pav('8'), pav('7'), pav('5'), pav('4') ]
     }
