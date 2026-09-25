@@ -42,7 +42,7 @@ ferramentas/  (up-inc / aflora-marista)
     ├── decorados/
     │   ├── 57m2/  59m2/  60m2/  75m2/  122m2/
     │   └── 116m2-op1/  116m2-op2/    ← duas opções de decoração do mesmo 116 m²
-    ├── plantas/             ← 4 pavimentos humanizados, em registro
+    ├── plantas/             ← 4 plantas humanizadas, em registro
     ├── fachada-interativa-assets/   ← base + 4 destaques + 4 recortes (WebP)
     │   └── partes-separadas/        ← as peças que deslizam para fora
     ├── video/               ← teaser (gitignored; sobe ao S3 com -WithVideo)
@@ -97,8 +97,8 @@ rode o script e registre o item em `GALLERY_CONFIG.items`.
 
 ### Modo `plantas`
 
-Um único card de abas (`type: 'cobertura-plan'`) com os quatro pavimentos
-humanizados. No modo `plantas` o filtro principal são as `subs` da categoria.
+Um único card de abas (`type: 'cobertura-plan'`) com as quatro plantas humanizadas.
+No modo `plantas` o filtro principal são as `subs` da categoria.
 
 ---
 
@@ -117,18 +117,18 @@ Mexer no recorte de um exige refazer os quatro.
 
 ### Nomenclatura dos pavimentos
 
-Os arquivos vieram como `PH_TIPO 01..04`, sem legenda de pavimento. Os rótulos atuais
-descrevem o que o desenho mostra:
+Os arquivos vieram como `PH_TIPO 01..04`, sem legenda. A numeração abaixo é a
+**oficial da incorporadora** — cada desenho vale para a faixa de pavimentos indicada:
 
-| Aba | O que o desenho traz |
-|-----|----------------------|
-| Pavimento 01 | unidades garden com piscina privativa (`GARDEN 03`–`08`) |
-| Pavimento 02 | unidades com balcão (`BALCÃO / L.T.`) |
-| Pavimento 03 | unidades ampliadas com varanda e escada de U.H. |
-| Pavimento 04 | metade com balcão, metade com varanda |
+| Arquivo | Aba (rótulo exibido) | O que o desenho traz |
+|---------|----------------------|----------------------|
+| `pavimento-01` | 4º Pavimento (Gardens) | unidades garden com piscina privativa (`GARDEN 03`–`08`) |
+| `pavimento-02` | Pavimento 5º ao 22º | unidades com balcão (`BALCÃO / L.T.`) |
+| `pavimento-03` | Pavimento 24º | unidades ampliadas com varanda e escada de U.H. |
+| `pavimento-04` | Pavimento 25º ao 28º | metade com balcão, metade com varanda |
 
-> **Confirmar com a incorporadora** a numeração real dos pavimentos e trocar os
-> `label`/`note` em `GALLERY_CONFIG` se houver nomenclatura oficial.
+> Os nomes dos arquivos continuam `pavimento-01..04` (ordem de entrega); quem manda
+> na tela é o `label` em `GALLERY_CONFIG`. 23º e 29º não têm planta entregue.
 
 ---
 
@@ -323,4 +323,4 @@ Trechos prontos para colar em `3dvista-snippets.md`.
 - **`assets/video/`** — o teaser ainda não foi entregue. `video-gallery.html` aponta
   para `assets/video/teaser-aflora.mp4`; suba o arquivo com esse nome e rode
   `./deploy.ps1 -WithVideo`.
-- **Nomenclatura dos pavimentos das plantas** — confirmar com a incorporadora (ver acima).
+
