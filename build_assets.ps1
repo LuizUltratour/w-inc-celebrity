@@ -7,10 +7,12 @@
     assets/<destino>.webp         imagem do lightbox  (lado maior <= 2600 px, q80)
     assets/thumbs/<destino>.webp  miniatura da grade  (lado maior <=  900 px, q72)
 
-  As plantas humanizadas recebem tratamento próprio: são recortadas todas com o
-  MESMO retângulo (PLAN_CROP abaixo) para (a) tirar a margem branca, que comia
-  metade do card, e (b) manter os quatro pavimentos em registro, para o desenho
-  não "pular" ao trocar de aba. Mexer no recorte de um exige refazer os quatro.
+  As plantas humanizadas recebem tratamento próprio (ver $PlanBox abaixo): vêm
+  em letterbox sobre preto, cada uma numa área diferente do quadro, então são
+  recortadas e recolocadas numa tela comum sobre branco. Isso tira as tarjas
+  pretas e mantém os quatro pavimentos em registro entre as abas. Os números
+  valem para o enquadramento da entrega atual — se a produção reenviar as
+  plantas com outra moldura, meça de novo antes de rodar.
 
   Uso:
     ./build_assets.ps1            # gera só o que falta
@@ -42,9 +44,45 @@ if (-not (Test-Path -LiteralPath $Src)) {
   exit 1
 }
 
-# Recorte comum das plantas: x, y, largura, altura sobre o render 7500 x 4218.
-# Veio da uniao das bounding boxes dos quatro pavimentos + 40 px de folga.
-$PlanCrop = 'crop=6846:2932:327:643'
+# ── PLANTAS ────────────────────────────────────────────────────────
+# As plantas da entrega OTIMIZADA vem em LETTERBOX sobre fundo PRETO num quadro
+# de 1920 x 1080, e cada uma ocupa uma area DIFERENTE dele. Dois problemas:
+#   1. preto nao serve — o card de planta tem fundo claro;
+#   2. recortar cada uma na propria caixa faria o desenho "pular" entre as abas.
+# Solucao: cada planta e recortada na SUA caixa e depois recolocada, na mesma
+# posicao relativa, dentro de uma tela comum de 1734 x 732 pintada de branco.
+# Assim o registro entre os pavimentos se mantem e o fundo combina com o card.
+# Os numeros vieram de medir os pixels nao-pretos de cada arquivo; se a producao
+# reenviar as plantas com outro enquadramento, meca de novo.
+$PlanCanvasW = 1734
+$PlanCanvasH = 732
+$PlanOriginX = 93      # canto da tela comum dentro do quadro 1920 x 1080
+$PlanOriginY = 174
+
+# arquivo -> caixa do desenho (x, y, largura, altura) no quadro 1920 x 1080
+$PlanBox = @{
+  # ja com 2 px de folga para dentro: a linha de transicao entre a tarja preta
+  # e o desenho fica antialiasada e apareceria como um fio escuro na borda.
+  'pavimento-01' = @(95, 176, 1730, 728)
+  'pavimento-02' = @(95, 272, 1715, 536)
+  'pavimento-03' = @(139, 213, 1650, 654)
+  'pavimento-04' = @(95, 272, 1715, 536)
+}
+
+$PlanFullW  = 1734
+$PlanThumbW = 1200
+
+function Get-PlanFilter($name, $targetW) {
+  $b = $PlanBox[$name]
+  if (-not $b) { throw "planta sem caixa medida: $name" }
+  $x, $y, $w, $h = $b
+  $padX = $x - $PlanOriginX
+  $padY = $y - $PlanOriginY
+  # recorta o desenho, assenta na tela comum sobre branco e so entao redimensiona
+  "crop=${w}:${h}:${x}:${y}," +
+  "pad=${PlanCanvasW}:${PlanCanvasH}:${padX}:${padY}:color=white," +
+  "scale='min(${targetW},iw)':-2:flags=lanczos"
+}
 
 function Convert-One($in, $out, $filter, $quality) {
   if ((-not $Force) -and (Test-Path -LiteralPath $out) -and
@@ -71,8 +109,9 @@ foreach ($line in (Get-Content -LiteralPath 'assets-map.tsv' -Encoding UTF8)) {
   }
 
   if ($dst -like 'plantas/*') {
-    $full  = "$PlanCrop,scale=4200:-2:flags=lanczos"; $fq = 86
-    $thumb = "$PlanCrop,scale=1400:-2:flags=lanczos"; $tq = 76
+    $plan  = Split-Path -Leaf $dst
+    $full  = Get-PlanFilter $plan $PlanFullW;  $fq = 88
+    $thumb = Get-PlanFilter $plan $PlanThumbW; $tq = 78
   } else {
     $full  = "scale='min(2600,iw)':-2:flags=lanczos"; $fq = 80
     $thumb = "scale='min(900,iw)':-2:flags=lanczos";  $tq = 72
