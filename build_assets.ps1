@@ -45,42 +45,57 @@ if (-not (Test-Path -LiteralPath $Src)) {
 }
 
 # ── PLANTAS ────────────────────────────────────────────────────────
-# As plantas da entrega OTIMIZADA vem em LETTERBOX sobre fundo PRETO num quadro
-# de 1920 x 1080, e cada uma ocupa uma area DIFERENTE dele. Dois problemas:
+# As plantas vem em LETTERBOX sobre fundo PRETO num quadro de 2500 x 1406, e
+# cada uma ocupa uma area DIFERENTE dele. Dois problemas:
 #   1. preto nao serve — o card de planta tem fundo claro;
 #   2. recortar cada uma na propria caixa faria o desenho "pular" entre as abas.
-# Solucao: cada planta e recortada na SUA caixa e depois recolocada, na mesma
-# posicao relativa, dentro de uma tela comum de 1734 x 732 pintada de branco.
-# Assim o registro entre os pavimentos se mantem e o fundo combina com o card.
-# Os numeros vieram de medir os pixels nao-pretos de cada arquivo; se a producao
-# reenviar as plantas com outro enquadramento, meca de novo.
-$PlanCanvasW = 1734
-$PlanCanvasH = 732
-$PlanOriginX = 93      # canto da tela comum dentro do quadro 1920 x 1080
-$PlanOriginY = 174
+# Solucao: cada planta e recortada na SUA caixa e recolocada, na mesma posicao
+# relativa, numa tela comum pintada de branco. Como as plantas estao divididas
+# em TRES cards na galeria, cada grupo tem a sua tela — o registro so precisa
+# valer entre as abas de um mesmo card.
+# Os numeros vieram de medir os pixels nao-pretos de cada arquivo, ja com 2 px
+# de folga para dentro (a transicao tarja->desenho e antialiasada e viraria um
+# fio escuro na borda). Se a producao reenviar as plantas com outro
+# enquadramento, meca de novo antes de rodar.
 
-# arquivo -> caixa do desenho (x, y, largura, altura) no quadro 1920 x 1080
-$PlanBox = @{
-  # ja com 2 px de folga para dentro: a linha de transicao entre a tarja preta
-  # e o desenho fica antialiasada e apareceria como um fio escuro na borda.
-  'pavimento-01' = @(95, 176, 1730, 728)
-  'pavimento-02' = @(95, 272, 1715, 536)
-  'pavimento-03' = @(139, 213, 1650, 654)
-  'pavimento-04' = @(95, 272, 1715, 536)
+# grupo -> tela comum: largura, altura, origem X, origem Y no quadro 2500 x 1406
+$PlanCanvas = @{
+  'tipo'    = @(2252, 948, 124, 229)
+  'garagem' = @(2332, 1112, 97, 147)
+  'comuns'  = @(2332, 964, 97, 221)
 }
 
-$PlanFullW  = 1734
+# saida -> @(grupo, x, y, largura, altura) da caixa do desenho
+$PlanBox = @{
+  'pavimento-01' = @('tipo', 124, 229, 2252, 948)
+  'pavimento-02' = @('tipo', 124, 355, 2233, 696)
+  'pavimento-03' = @('tipo', 181, 277, 2149, 852)
+  'pavimento-04' = @('tipo', 124, 355, 2233, 696)
+  'subsolo-01'   = @('garagem', 108, 147, 2284, 1112)
+  'subsolo-02'   = @('garagem', 108, 147, 2284, 1112)
+  'garagem-01'   = @('garagem', 97, 221, 2332, 964)
+  'garagem-02'   = @('garagem', 97, 221, 2332, 964)
+  'garagem-03'   = @('garagem', 97, 221, 2332, 964)
+  'terreo'       = @('comuns', 97, 221, 2332, 964)
+  'lazer'        = @('comuns', 134, 355, 2232, 696)
+  'rooftop'      = @('comuns', 131, 333, 2239, 740)
+}
+
+$PlanFullW  = 2332   # nao ha o que ampliar: `min()` evita upscale
 $PlanThumbW = 1200
 
 function Get-PlanFilter($name, $targetW) {
   $b = $PlanBox[$name]
   if (-not $b) { throw "planta sem caixa medida: $name" }
-  $x, $y, $w, $h = $b
-  $padX = $x - $PlanOriginX
-  $padY = $y - $PlanOriginY
-  # recorta o desenho, assenta na tela comum sobre branco e so entao redimensiona
+  $grp, $x, $y, $w, $h = $b
+  $c = $PlanCanvas[$grp]
+  if (-not $c) { throw "grupo de planta desconhecido: $grp" }
+  $cw, $ch, $ox, $oy = $c
+  $padX = $x - $ox
+  $padY = $y - $oy
+  # recorta o desenho, assenta na tela do grupo sobre branco e so entao redimensiona
   "crop=${w}:${h}:${x}:${y}," +
-  "pad=${PlanCanvasW}:${PlanCanvasH}:${padX}:${padY}:color=white," +
+  "pad=${cw}:${ch}:${padX}:${padY}:color=white," +
   "scale='min(${targetW},iw)':-2:flags=lanczos"
 }
 

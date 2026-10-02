@@ -36,13 +36,12 @@ ferramentas/  (up-inc / aflora-marista)
 └── assets/
     ├── brand/               ← bg, logo animada (+ fallback estático), grafismos
     ├── fonts/               ← Effra Trial (arquivo variável, auto-hospedado)
-    ├── fachada/             ← torre (05) + acessos (02)
-    ├── aereas/              ← vistas de drone (02)
-    ├── areas-comuns/        ← 34 ambientes (categorizados no index.html)
+    ├── fachada/             ← torre (06) + acessos (03)
+    ├── aereas/              ← drone (02) + fotomontagens (03)
+    ├── areas-comuns/        ← 40 ambientes (categorizados no index.html)
     ├── decorados/
-    │   ├── 57m2/  59m2/  60m2/  75m2/  122m2/
-    │   └── 116m2-op1/  116m2-op2/    ← duas opções de decoração do mesmo 116 m²
-    ├── plantas/             ← 4 plantas humanizadas, em registro
+    │   └── 57m2/ 59m2/ 60m2/ 75m2/ 116m2/ 122m2/
+    ├── plantas/             ← 12 plantas humanizadas (tipo, comuns, garagens)
     ├── fachada-interativa-assets/   ← base + 4 destaques + 4 recortes (WebP)
     │   └── partes-separadas/        ← as peças que deslizam para fora
     ├── video/               ← teaser (gitignored; sobe ao S3 com -WithVideo)
@@ -61,10 +60,13 @@ Os renders entregues somam **1,4 GB** (PNG/JPG de até 7500 px). Eles ficam em
 
 | Uso | Tamanho | Qualidade | Peso total |
 |-----|---------|-----------|------------|
-| Lightbox | lado maior ≤ 2600 px | q80 | ~36 MB |
-| Grade (`thumbs/`) | lado maior ≤ 900 px | q72 | ~4,8 MB |
+| Lightbox | lado maior ≤ 2600 px | q80 | ~19 MB |
+| Grade (`thumbs/`) | lado maior ≤ 900 px | q72 | ~4,4 MB |
 
-**1,4 GB → 44 MB (−97 %)**, 100 imagens. Para regerar (precisa de `ffmpeg` no PATH):
+**763 MB → 24 MB (−97 %)**, 94 imagens. O vídeo conceito vai à parte: 536 MB em
+4K viram 41 MB em 1080p (`assets/video/teaser-aflora.mp4`, fora do git).
+
+Para regerar (precisa de `ffmpeg` no PATH):
 
 ```powershell
 ./build_assets.ps1           # só o que falta
@@ -91,44 +93,55 @@ rode o script e registre o item em `GALLERY_CONFIG.items`.
 | `decorados` | Decorados | 57 · 59 · 60 · 75 · 116 · 122 m² |
 
 > As áreas comuns ficam todas na mesma pasta; o agrupamento vem do campo
-> `subCategory` de cada item em `GALLERY_CONFIG`. As duas opções de decoração do
-> 116 m² moram em pastas separadas mas caem no mesmo filtro, distinguidas pelo
-> `subtitle` (`116 m² · Opção 01` / `Opção 02`).
+> `subCategory` de cada item em `GALLERY_CONFIG`.
 
 ### Modo `plantas`
 
-Um único card de abas (`type: 'cobertura-plan'`) com as quatro plantas humanizadas.
-No modo `plantas` o filtro principal são as `subs` da categoria.
+Três cards de abas (`type: `cobertura-plan``), um por grupo — no modo `plantas` o
+filtro principal são as `subs` da categoria:
+
+| Sub | Card | Abas |
+|-----|------|------|
+| `pl-tipo` | Pavimentos Tipo | 4º (Gardens) · 5º ao 22º · 24º · 25º ao 28º |
+| `pl-comuns` | Térreo, Lazer e Rooftop | 3 |
+| `pl-garagem` | Subsolos e Garagens | Subsolo 01-02 · Garagem 01-03 |
 
 ---
 
-## Plantas dos pavimentos
+## Plantas
 
-Os quatro pavimentos saem do **mesmo enquadramento** do render (7500 × 4218) e são
-recortados no build com o **mesmo retângulo** (`crop=6846:2932:327:643`). O recorte
-tira a margem branca — que sozinha comia mais da metade do card — e, por ser igual
-nos quatro, evita que o desenho "pule" de tamanho ou de posição ao trocar de aba.
-Mexer no recorte de um exige refazer os quatro.
+As 12 plantas vêm em **letterbox sobre fundo preto** num quadro de 2500 × 1406, e
+cada uma ocupa uma área diferente dele. Preto não serve num card de fundo claro, e
+recortar cada uma na própria caixa faria o desenho pular ao trocar de aba. Então o
+build recorta cada planta na sua caixa e a recoloca, na mesma posição relativa,
+numa **tela comum pintada de branco** — uma por grupo, já que o registro só precisa
+valer entre as abas de um mesmo card:
 
-> Existiu aqui uma ferramenta de **sobreposição** (cross-fade e cortina entre dois
-> pavimentos). Foi removida a pedido — não fazia sentido para este material. Se
-> voltar a fazer, o pré-requisito continua sendo este: mesmo enquadramento nos
-> arquivos, senão os desenhos não casam.
+| Grupo | Tela comum | Origem no quadro |
+|-------|-----------|------------------|
+| `tipo` | 2252 × 948 | (124, 229) |
+| `garagem` | 2332 × 1112 | (97, 147) |
+| `comuns` | 2332 × 964 | (97, 221) |
 
-### Nomenclatura dos pavimentos
+As caixas de cada arquivo estão em `$PlanBox` (`build_assets.ps1`), já com 2 px de
+folga para dentro — a transição da tarja para o desenho é antialiasada e viraria um
+fio escuro na borda. **Se a produção reenviar as plantas com outro enquadramento,
+meça de novo antes de rodar o build.**
+
+### Nomenclatura dos pavimentos tipo
 
 Os arquivos vieram como `PH_TIPO 01..04`, sem legenda. A numeração abaixo é a
-**oficial da incorporadora** — cada desenho vale para a faixa de pavimentos indicada:
+**oficial da incorporadora** — cada desenho vale para a faixa indicada:
 
 | Arquivo | Aba (rótulo exibido) | O que o desenho traz |
 |---------|----------------------|----------------------|
-| `pavimento-01` | 4º Pavimento (Gardens) | unidades garden com piscina privativa (`GARDEN 03`–`08`) |
-| `pavimento-02` | Pavimento 5º ao 22º | unidades com balcão (`BALCÃO / L.T.`) |
-| `pavimento-03` | Pavimento 24º | unidades ampliadas com varanda e escada de U.H. |
+| `pavimento-01` | 4º Pavimento (Gardens) | unidades garden com piscina privativa |
+| `pavimento-02` | Pavimento 5º ao 22º | unidades com balcão |
+| `pavimento-03` | Pavimento 24º | unidades ampliadas com varanda |
 | `pavimento-04` | Pavimento 25º ao 28º | metade com balcão, metade com varanda |
 
-> Os nomes dos arquivos continuam `pavimento-01..04` (ordem de entrega); quem manda
-> na tela é o `label` em `GALLERY_CONFIG`. 23º e 29º não têm planta entregue.
+> `TIPO 01` veio em duas revisões (`_R02` e `_R03`); o build usa a **R03**, a mais
+> recente. 23º e 29º não têm planta entregue.
 
 ---
 
@@ -320,7 +333,4 @@ Trechos prontos para colar em `3dvista-snippets.md`.
   tiver os backgrounds, basta `IDX_BASE = 0`.
 - **Licença da Effra Trial** — trocar pelo arquivo web da licença comercial antes
   de divulgar o tour (ver *Cores e tipografia*).
-- **`assets/video/`** — o teaser ainda não foi entregue. `video-gallery.html` aponta
-  para `assets/video/teaser-aflora.mp4`; suba o arquivo com esse nome e rode
-  `./deploy.ps1 -WithVideo`.
 
