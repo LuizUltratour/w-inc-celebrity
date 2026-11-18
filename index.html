@@ -353,7 +353,7 @@
 
     /* ── PLANTAS MODE ── */
     #g-grid.plantas-mode {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       padding: 10px;
     }
@@ -368,12 +368,13 @@
        ocupa a largura toda para o desenho respirar */
     #g-grid.plantas-mode .g-card.cob-card {
       grid-column: 1 / -1;
+      min-width: 0;   /* sem isto a barra de abas larga alarga a coluna além da tela */
     }
     #g-grid.plantas-mode .cob-body {
       min-height: 0;
     }
     @media (max-width: 700px) {
-      #g-grid.plantas-mode { grid-template-columns: 1fr; gap: 8px; padding: 8px; }
+      #g-grid.plantas-mode { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
       #g-grid.plantas-mode .g-card.cob-card { grid-column: span 1; }
     }
 
@@ -439,7 +440,12 @@
       border-radius: 40px;
       background: var(--bg);
       flex-shrink: 0;
+      /* Apartamentos tem 9 abas: no celular a barra rola de lado em vez de estourar o card */
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .floor-tabs::-webkit-scrollbar { display: none; }
     .floor-tab {
       padding: 5px 16px;
       border: none;
@@ -938,19 +944,20 @@ const GALLERY_CONFIG = {
     {
       id: 'decorados', label: 'Decorados',
       subs: [
-        { id: 'dec-57',  label: '57 m²' },
-        { id: 'dec-59',  label: '59 m²' },
-        { id: 'dec-60',  label: '60 m²' },
-        { id: 'dec-75',  label: '75 m²' },
-        { id: 'dec-116', label: '116 m²' },
-        { id: 'dec-122', label: '122 m²' },
+        { id: 'dec-56',  label: '56,70 m²' },
+        { id: 'dec-58',  label: '58,33 m²' },
+        { id: 'dec-59',  label: '59,56 m²' },
+        { id: 'dec-75',  label: '75,80 m²' },
+        { id: 'dec-119', label: '119,05 m²' },
+        { id: 'dec-122', label: '122,89 m²' },
       ]
     },
     {
       id: 'plantas', label: 'Plantas',
       subs: [
-        { id: 'pl-tipo',    label: 'Pavimentos Tipo' },
-        { id: 'pl-comuns',  label: 'Térreo, Lazer e Rooftop' },
+        { id: 'pl-aptos',   label: 'Apartamentos' },
+        { id: 'pl-gardens', label: 'Gardens' },
+        { id: 'pl-comuns',  label: 'Térreo, Praça e Rooftop' },
         { id: 'pl-garagem', label: 'Subsolos e Garagens' },
       ]
     },
@@ -963,7 +970,7 @@ const GALLERY_CONFIG = {
     { id:2, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Entorno',      src:'assets/fachada/fachada-02.webp', thumb:'assets/thumbs/fachada/fachada-02.webp' },
     { id:3, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Bairro',       src:'assets/fachada/fachada-03.webp', thumb:'assets/thumbs/fachada/fachada-03.webp' },
     { id:4, type:'image', category:'fachada', title:'Fachada', subtitle:'Perspectiva da Torre',  src:'assets/fachada/fachada-04.webp', thumb:'assets/thumbs/fachada/fachada-04.webp' },
-    { id:5, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista Frontal',         src:'assets/fachada/fachada-05.webp', thumb:'assets/thumbs/fachada/fachada-05.webp' },
+    { id:5, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista Av. 85',          src:'assets/fachada/fachada-05.webp', thumb:'assets/thumbs/fachada/fachada-05.webp' },
     { id:6, type:'image', category:'fachada', title:'Fachada', subtitle:'Coroamento',            src:'assets/fachada/fachada-06.webp', thumb:'assets/thumbs/fachada/fachada-06.webp' },
     { id:7, type:'image', category:'fachada', title:'Acesso',  subtitle:'Esquina e Comércio',    src:'assets/fachada/acesso-01.webp',  thumb:'assets/thumbs/fachada/acesso-01.webp' },
     { id:8, type:'image', category:'fachada', title:'Acesso',  subtitle:'Embasamento',           src:'assets/fachada/acesso-02.webp',  thumb:'assets/thumbs/fachada/acesso-02.webp' },
@@ -985,19 +992,19 @@ const GALLERY_CONFIG = {
     { id:45, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Estar e Mesas',           src:'assets/areas-comuns/salao-de-festas-02.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-02.webp' },
     { id:46, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Vista Panorâmica',        src:'assets/areas-comuns/salao-de-festas-03.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-03.webp' },
     { id:47, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Terraço do Salão', subtitle:'Estar Suspenso',          src:'assets/areas-comuns/terraco-do-salao.webp',   thumb:'assets/thumbs/areas-comuns/terraco-do-salao.webp' },
-    { id:48, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Espaço Gourmet',   subtitle:'Estar e Jantar',          src:'assets/areas-comuns/espaco-gourmet-01.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-01.webp' },
-    { id:49, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Espaço Gourmet',   subtitle:'Bancada e Vista',         src:'assets/areas-comuns/espaco-gourmet-02.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-02.webp' },
-    { id:50, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Pub',             subtitle:'Salão',                    src:'assets/areas-comuns/pub-01.webp', thumb:'assets/thumbs/areas-comuns/pub-01.webp' },
-    { id:51, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Pub',             subtitle:'Bar e Adega',              src:'assets/areas-comuns/pub-02.webp', thumb:'assets/thumbs/areas-comuns/pub-02.webp' },
-    { id:52, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Pub',             subtitle:'Integração com o Terraço', src:'assets/areas-comuns/pub-03.webp', thumb:'assets/thumbs/areas-comuns/pub-03.webp' },
+    { id:48, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Gourmet Churrasco 1', subtitle:'Estar e Jantar',          src:'assets/areas-comuns/espaco-gourmet-01.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-01.webp' },
+    { id:49, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Gourmet Churrasco 1', subtitle:'Bancada e Vista',         src:'assets/areas-comuns/espaco-gourmet-02.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-02.webp' },
+    { id:50, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Wine Bar',        subtitle:'Salão',                    src:'assets/areas-comuns/pub-01.webp', thumb:'assets/thumbs/areas-comuns/pub-01.webp' },
+    { id:51, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Wine Bar',        subtitle:'Bar e Adega',              src:'assets/areas-comuns/pub-02.webp', thumb:'assets/thumbs/areas-comuns/pub-02.webp' },
+    { id:52, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Wine Bar',        subtitle:'Integração com a Praça', src:'assets/areas-comuns/pub-03.webp', thumb:'assets/thumbs/areas-comuns/pub-03.webp' },
 
     // ═══ ÁREAS COMUNS › LAZER & PISCINA ═══════════════════════════
     { id:60, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Deck e Vista da Cidade', src:'assets/areas-comuns/piscina-01.webp', thumb:'assets/thumbs/areas-comuns/piscina-01.webp' },
-    { id:61, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Solário e Cabana',       src:'assets/areas-comuns/piscina-02.webp', thumb:'assets/thumbs/areas-comuns/piscina-02.webp' },
-    { id:62, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet da Piscina', subtitle:'Estar e Jantar',         src:'assets/areas-comuns/gourmet-da-piscina-01.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-01.webp' },
-    { id:63, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet da Piscina', subtitle:'Mesa e Jardim',          src:'assets/areas-comuns/gourmet-da-piscina-02.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-02.webp' },
+    { id:61, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Solarium, Pergolado e Sauna', src:'assets/areas-comuns/piscina-02.webp', thumb:'assets/thumbs/areas-comuns/piscina-02.webp' },
+    { id:62, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet Churrasco 2 com Piscina', subtitle:'Estar',  src:'assets/areas-comuns/gourmet-da-piscina-01.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-01.webp' },
+    { id:63, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet Churrasco 2 com Piscina', subtitle:'Jardim', src:'assets/areas-comuns/gourmet-da-piscina-02.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-02.webp' },
     { id:64, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Estar ao Ar Livre',  subtitle:'Varanda Ajardinada',     src:'assets/areas-comuns/estar-ao-ar-livre.webp', thumb:'assets/thumbs/areas-comuns/estar-ao-ar-livre.webp' },
-    { id:65, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Camas Balinesas',    subtitle:'Estar Coberto',          src:'assets/areas-comuns/camas-balinesas-01.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-01.webp' },
+    { id:65, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge de Lazer',    subtitle:'Camas Balinesas',        src:'assets/areas-comuns/camas-balinesas-01.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-01.webp' },
     { id:66, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Camas Balinesas',    subtitle:'Junto ao Espelho d’Água', src:'assets/areas-comuns/camas-balinesas-02.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-02.webp' },
     { id:67, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Espelho d’Água',     subtitle:'Estar e Jardim Vertical', src:'assets/areas-comuns/espelho-dagua-01.webp', thumb:'assets/thumbs/areas-comuns/espelho-dagua-01.webp' },
     { id:68, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Espelho d’Água',     subtitle:'Lounge Coberto',          src:'assets/areas-comuns/espelho-dagua-02.webp', thumb:'assets/thumbs/areas-comuns/espelho-dagua-02.webp' },
@@ -1008,7 +1015,7 @@ const GALLERY_CONFIG = {
     { id:80, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Cardio e Vista',   src:'assets/areas-comuns/academia-01.webp', thumb:'assets/thumbs/areas-comuns/academia-01.webp' },
     { id:81, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Sala de Musculação', src:'assets/areas-comuns/academia-02.webp', thumb:'assets/thumbs/areas-comuns/academia-02.webp' },
     { id:82, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Cardio e Funcional', src:'assets/areas-comuns/academia-03.webp', thumb:'assets/thumbs/areas-comuns/academia-03.webp' },
-    { id:83, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Peso Livre',        src:'assets/areas-comuns/academia-04.webp', thumb:'assets/thumbs/areas-comuns/academia-04.webp' },
+    { id:83, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Musculação e Peso Livre', src:'assets/areas-comuns/academia-04.webp', thumb:'assets/thumbs/areas-comuns/academia-04.webp' },
     { id:84, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Spa',      subtitle:'Sala de Massagem',  src:'assets/areas-comuns/spa.webp',        thumb:'assets/thumbs/areas-comuns/spa.webp' },
 
     // ═══ ÁREAS COMUNS › KIDS ══════════════════════════════════════
@@ -1017,84 +1024,136 @@ const GALLERY_CONFIG = {
 
     // ═══ ÁREAS COMUNS › SERVIÇOS ══════════════════════════════════
     { id:100, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Coworking',       subtitle:'Estações de Trabalho', src:'assets/areas-comuns/coworking-01.webp',   thumb:'assets/thumbs/areas-comuns/coworking-01.webp' },
-    { id:101, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Coworking',       subtitle:'Integração com o Terraço', src:'assets/areas-comuns/coworking-02.webp', thumb:'assets/thumbs/areas-comuns/coworking-02.webp' },
+    { id:101, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Cabine Coworking', subtitle:'Integração com a Praça', src:'assets/areas-comuns/coworking-02.webp', thumb:'assets/thumbs/areas-comuns/coworking-02.webp' },
     { id:102, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Sala de Reunião', subtitle:'Coworking',           src:'assets/areas-comuns/sala-de-reuniao.webp', thumb:'assets/thumbs/areas-comuns/sala-de-reuniao.webp' },
     { id:103, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Espaço Beauty',   subtitle:'Salão de Beleza',     src:'assets/areas-comuns/espaco-beauty.webp',  thumb:'assets/thumbs/areas-comuns/espaco-beauty.webp' },
     { id:104, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Lavanderia',      subtitle:'Compartilhada',       src:'assets/areas-comuns/lavanderia.webp',     thumb:'assets/thumbs/areas-comuns/lavanderia.webp' },
     { id:105, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Minimercado',     subtitle:'Autoatendimento',     src:'assets/areas-comuns/minimercado.webp',    thumb:'assets/thumbs/areas-comuns/minimercado.webp' },
     { id:106, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Delivery',        subtitle:'Armários de Encomendas', src:'assets/areas-comuns/delivery.webp',    thumb:'assets/thumbs/areas-comuns/delivery.webp' },
-    { id:107, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Pet Care',        subtitle:'Banho e Tosa',        src:'assets/areas-comuns/pet-care.webp',       thumb:'assets/thumbs/areas-comuns/pet-care.webp' },
-    { id:108, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Bicicletário',    subtitle:'Bike Station',        src:'assets/areas-comuns/bicicletario.webp',   thumb:'assets/thumbs/areas-comuns/bicicletario.webp' },
+    { id:107, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Pet Groomer',     subtitle:'Banho e Tosa',        src:'assets/areas-comuns/pet-care.webp',       thumb:'assets/thumbs/areas-comuns/pet-care.webp' },
+    { id:108, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Bike Station',    subtitle:'Pit Stop e Bike Wash', src:'assets/areas-comuns/bicicletario.webp',   thumb:'assets/thumbs/areas-comuns/bicicletario.webp' },
 
-    // ═══ DECORADOS › 57 m² ════════════════════════════════════════
-    { id:120, type:'image', category:'decorados', subCategory:'dec-57', title:'Living',       subtitle:'57 m²', src:'assets/decorados/57m2/living-01.webp',       thumb:'assets/thumbs/decorados/57m2/living-01.webp' },
-    { id:121, type:'image', category:'decorados', subCategory:'dec-57', title:'Living',       subtitle:'57 m²', src:'assets/decorados/57m2/living-02.webp',       thumb:'assets/thumbs/decorados/57m2/living-02.webp' },
-    { id:122, type:'image', category:'decorados', subCategory:'dec-57', title:'Living',       subtitle:'57 m²', src:'assets/decorados/57m2/living-03.webp',       thumb:'assets/thumbs/decorados/57m2/living-03.webp' },
-    { id:123, type:'image', category:'decorados', subCategory:'dec-57', title:'Suíte Master', subtitle:'57 m²', src:'assets/decorados/57m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/57m2/suite-master-01.webp' },
-    { id:124, type:'image', category:'decorados', subCategory:'dec-57', title:'Suíte Master', subtitle:'57 m²', src:'assets/decorados/57m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/57m2/suite-master-02.webp' },
+    // ═══ DECORADOS › 56,70 m² — 2 suítes borboleta ══════════════════════
+    { id:120, type:'image', category:'decorados', subCategory:'dec-56', title:'Living',                 subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/living-01.webp', thumb:'assets/thumbs/decorados/56m2/living-01.webp' },
+    { id:121, type:'image', category:'decorados', subCategory:'dec-56', title:'Living',                 subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/living-02.webp', thumb:'assets/thumbs/decorados/56m2/living-02.webp' },
+    { id:122, type:'image', category:'decorados', subCategory:'dec-56', title:'Living',                 subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/living-03.webp', thumb:'assets/thumbs/decorados/56m2/living-03.webp' },
+    { id:123, type:'image', category:'decorados', subCategory:'dec-56', title:'Suíte Master',           subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/56m2/suite-master-01.webp' },
+    { id:124, type:'image', category:'decorados', subCategory:'dec-56', title:'Suíte Master',           subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/56m2/suite-master-02.webp' },
 
-    // ═══ DECORADOS › 59 m² ════════════════════════════════════════
-    { id:130, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-01.webp',    thumb:'assets/thumbs/decorados/59m2/living-01.webp' },
-    { id:131, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-02.webp',    thumb:'assets/thumbs/decorados/59m2/living-02.webp' },
-    { id:132, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-03.webp',    thumb:'assets/thumbs/decorados/59m2/living-03.webp' },
-    { id:133, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',       subtitle:'59 m²', src:'assets/decorados/59m2/living-04.webp',    thumb:'assets/thumbs/decorados/59m2/living-04.webp' },
-    { id:134, type:'image', category:'decorados', subCategory:'dec-59', title:'Suíte Master', subtitle:'59 m²', src:'assets/decorados/59m2/suite-master.webp', thumb:'assets/thumbs/decorados/59m2/suite-master.webp' },
+    // ═══ DECORADOS › 58,33 m² — 2 quartos sendo uma suíte ═══════════════
+    { id:130, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-01.webp', thumb:'assets/thumbs/decorados/58m2/living-01.webp' },
+    { id:131, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-02.webp', thumb:'assets/thumbs/decorados/58m2/living-02.webp' },
+    { id:132, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-03.webp', thumb:'assets/thumbs/decorados/58m2/living-03.webp' },
+    { id:133, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-04.webp', thumb:'assets/thumbs/decorados/58m2/living-04.webp' },
+    { id:134, type:'image', category:'decorados', subCategory:'dec-58', title:'Suíte Master',           subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/suite-master.webp', thumb:'assets/thumbs/decorados/58m2/suite-master.webp' },
 
-    // ═══ DECORADOS › 60 m² ════════════════════════════════════════
-    { id:140, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-01.webp',    thumb:'assets/thumbs/decorados/60m2/living-01.webp' },
-    { id:141, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-02.webp',    thumb:'assets/thumbs/decorados/60m2/living-02.webp' },
-    { id:142, type:'image', category:'decorados', subCategory:'dec-60', title:'Living',       subtitle:'60 m²', src:'assets/decorados/60m2/living-03.webp',    thumb:'assets/thumbs/decorados/60m2/living-03.webp' },
-    { id:143, type:'image', category:'decorados', subCategory:'dec-60', title:'Suíte Master', subtitle:'60 m²', src:'assets/decorados/60m2/suite-master.webp', thumb:'assets/thumbs/decorados/60m2/suite-master.webp' },
+    // ═══ DECORADOS › 59,56 m² — 2 suítes borboleta ══════════════════════
+    { id:140, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',                 subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/living-01.webp', thumb:'assets/thumbs/decorados/59m2/living-01.webp' },
+    { id:141, type:'image', category:'decorados', subCategory:'dec-59', title:'Jantar',                 subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/jantar.webp', thumb:'assets/thumbs/decorados/59m2/jantar.webp' },
+    { id:142, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',                 subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/living-02.webp', thumb:'assets/thumbs/decorados/59m2/living-02.webp' },
+    { id:143, type:'image', category:'decorados', subCategory:'dec-59', title:'Suíte Master',           subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/suite-master.webp', thumb:'assets/thumbs/decorados/59m2/suite-master.webp' },
 
-    // ═══ DECORADOS › 75 m² ════════════════════════════════════════
-    { id:150, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',       subtitle:'75 m²', src:'assets/decorados/75m2/living-01.webp',    thumb:'assets/thumbs/decorados/75m2/living-01.webp' },
-    { id:151, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',       subtitle:'75 m²', src:'assets/decorados/75m2/living-02.webp',    thumb:'assets/thumbs/decorados/75m2/living-02.webp' },
-    { id:152, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',       subtitle:'75 m²', src:'assets/decorados/75m2/living-03.webp',    thumb:'assets/thumbs/decorados/75m2/living-03.webp' },
-    { id:153, type:'image', category:'decorados', subCategory:'dec-75', title:'Suíte Master', subtitle:'75 m²', src:'assets/decorados/75m2/suite-master.webp', thumb:'assets/thumbs/decorados/75m2/suite-master.webp' },
+    // ═══ DECORADOS › 75,80 m² — 2 suítes + lavabo ═══════════════════════
+    { id:150, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',                 subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/living-01.webp', thumb:'assets/thumbs/decorados/75m2/living-01.webp' },
+    { id:151, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',                 subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/living-02.webp', thumb:'assets/thumbs/decorados/75m2/living-02.webp' },
+    { id:152, type:'image', category:'decorados', subCategory:'dec-75', title:'Cozinha',                subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/cozinha.webp', thumb:'assets/thumbs/decorados/75m2/cozinha.webp' },
+    { id:153, type:'image', category:'decorados', subCategory:'dec-75', title:'Suíte Master',           subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/suite-master.webp', thumb:'assets/thumbs/decorados/75m2/suite-master.webp' },
 
-    // ═══ DECORADOS › 116 m² ═══════════════════════════════════════
-    { id:160, type:'image', category:'decorados', subCategory:'dec-116', title:'Living',       subtitle:'116 m²', src:'assets/decorados/116m2/living-01.webp',    thumb:'assets/thumbs/decorados/116m2/living-01.webp' },
-    { id:161, type:'image', category:'decorados', subCategory:'dec-116', title:'Jantar',       subtitle:'116 m²', src:'assets/decorados/116m2/living-02.webp',    thumb:'assets/thumbs/decorados/116m2/living-02.webp' },
-    { id:162, type:'image', category:'decorados', subCategory:'dec-116', title:'Cozinha',      subtitle:'116 m²', src:'assets/decorados/116m2/cozinha.webp',      thumb:'assets/thumbs/decorados/116m2/cozinha.webp' },
-    { id:163, type:'image', category:'decorados', subCategory:'dec-116', title:'Suíte Master', subtitle:'116 m²', src:'assets/decorados/116m2/suite-master.webp', thumb:'assets/thumbs/decorados/116m2/suite-master.webp' },
+    // ═══ DECORADOS › 119,05 m² — 3 suítes + lavabo ══════════════════════
+    { id:160, type:'image', category:'decorados', subCategory:'dec-119', title:'Cozinha',                subtitle:'119,05 m² · 3 suítes + lavabo', src:'assets/decorados/119m2/cozinha.webp', thumb:'assets/thumbs/decorados/119m2/cozinha.webp' },
+    { id:161, type:'image', category:'decorados', subCategory:'dec-119', title:'Living',                 subtitle:'119,05 m² · 3 suítes + lavabo', src:'assets/decorados/119m2/living.webp', thumb:'assets/thumbs/decorados/119m2/living.webp' },
+    { id:162, type:'image', category:'decorados', subCategory:'dec-119', title:'Suíte Master',           subtitle:'119,05 m² · 3 suítes + lavabo', src:'assets/decorados/119m2/suite-master.webp', thumb:'assets/thumbs/decorados/119m2/suite-master.webp' },
 
-    // ═══ DECORADOS › 122 m² ═══════════════════════════════════════
-    { id:170, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',       subtitle:'122 m²', src:'assets/decorados/122m2/living-01.webp',    thumb:'assets/thumbs/decorados/122m2/living-01.webp' },
-    { id:171, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',       subtitle:'122 m²', src:'assets/decorados/122m2/living-02.webp',    thumb:'assets/thumbs/decorados/122m2/living-02.webp' },
-    { id:172, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',      subtitle:'122 m²', src:'assets/decorados/122m2/cozinha-01.webp',   thumb:'assets/thumbs/decorados/122m2/cozinha-01.webp' },
-    { id:173, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',      subtitle:'122 m²', src:'assets/decorados/122m2/cozinha-02.webp',   thumb:'assets/thumbs/decorados/122m2/cozinha-02.webp' },
-    { id:174, type:'image', category:'decorados', subCategory:'dec-122', title:'Varanda',      subtitle:'122 m²', src:'assets/decorados/122m2/varanda.webp',      thumb:'assets/thumbs/decorados/122m2/varanda.webp' },
-    { id:175, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master', subtitle:'122 m²', src:'assets/decorados/122m2/suite-master.webp', thumb:'assets/thumbs/decorados/122m2/suite-master.webp' },
+    // ═══ DECORADOS › 122,89 m² — 3 suítes + lavabo + churrasqueira + elevador privativo ═══
+    // Decorado assinado por Mariela Romano (entrega de 18.11).
+    { id:170, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-01.webp', thumb:'assets/thumbs/decorados/122m2/living-01.webp' },
+    { id:171, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-02.webp', thumb:'assets/thumbs/decorados/122m2/living-02.webp' },
+    { id:172, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-03.webp', thumb:'assets/thumbs/decorados/122m2/living-03.webp' },
+    { id:173, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-04.webp', thumb:'assets/thumbs/decorados/122m2/living-04.webp' },
+    { id:174, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-05.webp', thumb:'assets/thumbs/decorados/122m2/living-05.webp' },
+    { id:175, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-06.webp', thumb:'assets/thumbs/decorados/122m2/living-06.webp' },
+    { id:176, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-07.webp', thumb:'assets/thumbs/decorados/122m2/living-07.webp' },
+    { id:177, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',                subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/cozinha-01.webp', thumb:'assets/thumbs/decorados/122m2/cozinha-01.webp' },
+    { id:178, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',                subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/cozinha-02.webp', thumb:'assets/thumbs/decorados/122m2/cozinha-02.webp' },
+    { id:179, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',                subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/cozinha-03.webp', thumb:'assets/thumbs/decorados/122m2/cozinha-03.webp' },
+    { id:180, type:'image', category:'decorados', subCategory:'dec-122', title:'Área de Serviço',        subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/servico-01.webp', thumb:'assets/thumbs/decorados/122m2/servico-01.webp' },
+    { id:181, type:'image', category:'decorados', subCategory:'dec-122', title:'Área de Serviço',        subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/servico-02.webp', thumb:'assets/thumbs/decorados/122m2/servico-02.webp' },
+    { id:182, type:'image', category:'decorados', subCategory:'dec-122', title:'Lavabo',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/lavabo-01.webp', thumb:'assets/thumbs/decorados/122m2/lavabo-01.webp' },
+    { id:183, type:'image', category:'decorados', subCategory:'dec-122', title:'Lavabo',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/lavabo-02.webp', thumb:'assets/thumbs/decorados/122m2/lavabo-02.webp' },
+    { id:184, type:'image', category:'decorados', subCategory:'dec-122', title:'Circulação',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/circulacao-01.webp', thumb:'assets/thumbs/decorados/122m2/circulacao-01.webp' },
+    { id:185, type:'image', category:'decorados', subCategory:'dec-122', title:'Circulação',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/circulacao-02.webp', thumb:'assets/thumbs/decorados/122m2/circulacao-02.webp' },
+    { id:186, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo · opção de layout', src:'assets/decorados/122m2/suite-master-opcao.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-opcao.webp' },
+    { id:187, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-01.webp' },
+    { id:188, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-02.webp' },
+    { id:189, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-master-03.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-03.webp' },
+    { id:190, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Master',  subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-master-01.webp', thumb:'assets/thumbs/decorados/122m2/banho-master-01.webp' },
+    { id:191, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Master',  subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-master-02.webp', thumb:'assets/thumbs/decorados/122m2/banho-master-02.webp' },
+    { id:192, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-01.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-01.webp' },
+    { id:193, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-02.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-02.webp' },
+    { id:194, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-03.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-03.webp' },
+    { id:195, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-04.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-04.webp' },
+    { id:196, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Filho',   subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-filho-01.webp', thumb:'assets/thumbs/decorados/122m2/banho-filho-01.webp' },
+    { id:197, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Filho',   subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-filho-02.webp', thumb:'assets/thumbs/decorados/122m2/banho-filho-02.webp' },
+    { id:198, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-01.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-01.webp' },
+    { id:199, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-02.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-02.webp' },
+    { id:200, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-03.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-03.webp' },
+    { id:201, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-04.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-04.webp' },
+    { id:202, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-05.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-05.webp' },
+    { id:203, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Bebê',    subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-bebe-01.webp', thumb:'assets/thumbs/decorados/122m2/banho-bebe-01.webp' },
+    { id:204, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Bebê',    subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-bebe-02.webp', thumb:'assets/thumbs/decorados/122m2/banho-bebe-02.webp' },
 
-    // ═══ PLANTAS › PAVIMENTOS TIPO ════════════════════════════════
-    // Os quatro desenhos saem da mesma tela (ver $PlanCanvas no build_assets.ps1),
-    // então as abas alternam sem o desenho pular de tamanho ou de posição.
-    { id:200, type:'cobertura-plan', category:'plantas', subCategory:'pl-tipo',
-      title:'Pavimentos Tipo', subtitle:'Plantas humanizadas',
+    // ═══ PLANTAS › APARTAMENTOS ══════════════════════════════════
+    // Uma aba por tipologia, em ordem de área. 75,80 e 122,89 m² têm também a
+    // planta do decorado logo depois da planta padrão.
+    { id:300, type:'cobertura-plan', category:'plantas', subCategory:'pl-aptos',
+      title:'Apartamentos', subtitle:'Plantas humanizadas',
       badge:'Planta',
-      hint:'4 plantas — alterne nas abas · toque para ampliar',
+      hint:'7 tipologias — alterne nas abas · toque para ampliar',
       notice:'Plantas humanizadas — imagens meramente ilustrativas.',
       floors:[
-        { label:'4º Pavimento (Gardens)', note:'Unidades garden com piscina privativa', src:'assets/plantas/pavimento-01.webp', thumb:'assets/thumbs/plantas/pavimento-01.webp' },
-        { label:'Pavimento 5º ao 22º',    note:'Unidades com balcão',                   src:'assets/plantas/pavimento-02.webp', thumb:'assets/thumbs/plantas/pavimento-02.webp' },
-        { label:'Pavimento 24º',          note:'Unidades ampliadas com varanda',        src:'assets/plantas/pavimento-03.webp', thumb:'assets/thumbs/plantas/pavimento-03.webp' },
-        { label:'Pavimento 25º ao 28º',   note:'Unidades com balcão e varanda',         src:'assets/plantas/pavimento-04.webp', thumb:'assets/thumbs/plantas/pavimento-04.webp' },
+        { label:'56,70 m²',            note:'2 suítes borboleta · final 7 · 18 unidades',                            src:'assets/plantas/apto-56m2.webp', thumb:'assets/thumbs/plantas/apto-56m2.webp' },
+        { label:'58,33 m²',            note:'2 quartos sendo uma suíte · finais 3 e 4 · 36 unidades',                src:'assets/plantas/apto-58m2.webp', thumb:'assets/thumbs/plantas/apto-58m2.webp' },
+        { label:'59,56 m²',            note:'2 suítes borboleta · final 8 · 18 unidades',                            src:'assets/plantas/apto-59m2.webp', thumb:'assets/thumbs/plantas/apto-59m2.webp' },
+        { label:'75,80 m²',            note:'2 suítes + lavabo · finais 5 e 6 · 44 unidades',                        src:'assets/plantas/apto-75m2.webp', thumb:'assets/thumbs/plantas/apto-75m2.webp' },
+        { label:'75,80 m² Decorado',   note:'Decorado Beatriz Alvarenga · 2 suítes + lavabo',                        src:'assets/plantas/apto-75m2-decorado.webp', thumb:'assets/thumbs/plantas/apto-75m2-decorado.webp' },
+        { label:'114,68 m²',           note:'3 suítes + lavabo · final 4 · 5 unidades',                              src:'assets/plantas/apto-114m2.webp', thumb:'assets/thumbs/plantas/apto-114m2.webp' },
+        { label:'119,05 m²',           note:'3 suítes + lavabo · final 3 · 5 unidades',                              src:'assets/plantas/apto-119m2.webp', thumb:'assets/thumbs/plantas/apto-119m2.webp' },
+        { label:'122,89 m²',           note:'3 suítes + lavabo + churrasqueira + elevador privativo · finais 1 e 2 · 46 unidades', src:'assets/plantas/apto-122m2.webp', thumb:'assets/thumbs/plantas/apto-122m2.webp' },
+        { label:'122,89 m² Decorado',  note:'Decorado Mariela Romano · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/plantas/apto-122m2-decorado.webp', thumb:'assets/thumbs/plantas/apto-122m2-decorado.webp' },
     ]},
 
-    // ═══ PLANTAS › TÉRREO, LAZER E ROOFTOP ════════════════════════
-    { id:210, type:'cobertura-plan', category:'plantas', subCategory:'pl-comuns',
-      title:'Térreo, Lazer e Rooftop', subtitle:'Plantas humanizadas',
+    // ═══ PLANTAS › GARDENS ════════════════════════════════════════
+    // Unidades do 4º pavimento com piscina privativa. No desenho, o GARDEN 0N é o
+    // final N+1 (GARDEN 08 = final 1). Os finais 1-2 e 5-6 são espelhados e têm a
+    // mesma área, então cada par mostra uma planta só.
+    { id:310, type:'cobertura-plan', category:'plantas', subCategory:'pl-gardens',
+      title:'Gardens', subtitle:'Plantas humanizadas',
+      badge:'Planta',
+      hint:'6 plantas — alterne nas abas · toque para ampliar',
+      notice:'Plantas humanizadas — imagens meramente ilustrativas.',
+      floors:[
+        { label:'80,73 m²',            note:'2 suítes (planta borboleta) · final 7 · 1 unidade',                     src:'assets/plantas/garden-80m2.webp', thumb:'assets/thumbs/plantas/garden-80m2.webp' },
+        { label:'90,25 m²',            note:'2 quartos sendo 1 suíte · final 4 · 1 unidade',                         src:'assets/plantas/garden-90-25m2.webp', thumb:'assets/thumbs/plantas/garden-90-25m2.webp' },
+        { label:'90,43 m²',            note:'2 quartos sendo 1 suíte · final 3 · 1 unidade',                         src:'assets/plantas/garden-90-43m2.webp', thumb:'assets/thumbs/plantas/garden-90-43m2.webp' },
+        { label:'94,67 m²',            note:'2 suítes (planta borboleta) · final 8 · 1 unidade',                     src:'assets/plantas/garden-94m2.webp', thumb:'assets/thumbs/plantas/garden-94m2.webp' },
+        { label:'111,92 m²',           note:'2 suítes + lavabo · finais 5 e 6 · 2 unidades',                         src:'assets/plantas/garden-111m2.webp', thumb:'assets/thumbs/plantas/garden-111m2.webp' },
+        { label:'183,18 m²',           note:'3 suítes + lavabo + churrasqueira + elevador privativo · finais 1 e 2 · 2 unidades', src:'assets/plantas/garden-183m2.webp', thumb:'assets/thumbs/plantas/garden-183m2.webp' },
+    ]},
+
+    // ═══ PLANTAS › TÉRREO, PRAÇA E ROOFTOP ════════════════════════
+    { id:320, type:'cobertura-plan', category:'plantas', subCategory:'pl-comuns',
+      title:'Térreo, Praça e Rooftop', subtitle:'Plantas humanizadas',
       badge:'Planta',
       hint:'3 plantas — alterne nas abas · toque para ampliar',
       notice:'Plantas humanizadas — imagens meramente ilustrativas.',
       floors:[
-        { label:'Térreo',  note:'Lobby, hall social, market place e delivery', src:'assets/plantas/terreo.webp',  thumb:'assets/thumbs/plantas/terreo.webp' },
-        { label:'Lazer',   note:'Piscina, deck, coworking e pub',              src:'assets/plantas/lazer.webp',   thumb:'assets/thumbs/plantas/lazer.webp' },
-        { label:'Rooftop', note:'Lounge, gourmet e solário',                   src:'assets/plantas/rooftop.webp', thumb:'assets/thumbs/plantas/rooftop.webp' },
+        { label:'Térreo',              note:'Lobby, marketplace, espaço beleza, delivery e jardim urbano',           src:'assets/plantas/terreo.webp', thumb:'assets/thumbs/plantas/terreo.webp' },
+        { label:'Praça 23º andar',     note:'Wine bar, coworking mirante, lounge gourmet e espelho d’água',          src:'assets/plantas/praca.webp', thumb:'assets/thumbs/plantas/praca.webp' },
+        { label:'Lazer no Rooftop',    note:'Piscina, gourmet, salão de festas, academia e spa',                     src:'assets/plantas/rooftop.webp', thumb:'assets/thumbs/plantas/rooftop.webp' },
     ]},
 
     // ═══ PLANTAS › SUBSOLOS E GARAGENS ════════════════════════════
-    { id:220, type:'cobertura-plan', category:'plantas', subCategory:'pl-garagem',
+    { id:330, type:'cobertura-plan', category:'plantas', subCategory:'pl-garagem',
       title:'Subsolos e Garagens', subtitle:'Plantas humanizadas',
       badge:'Planta',
       hint:'5 plantas — alterne nas abas · toque para ampliar',

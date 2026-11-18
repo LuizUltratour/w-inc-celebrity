@@ -40,8 +40,8 @@ ferramentas/  (up-inc / aflora-marista)
     ├── aereas/              ← drone (02) + fotomontagens (03)
     ├── areas-comuns/        ← 40 ambientes (categorizados no index.html)
     ├── decorados/
-    │   └── 57m2/ 59m2/ 60m2/ 75m2/ 116m2/ 122m2/
-    ├── plantas/             ← 12 plantas humanizadas (tipo, comuns, garagens)
+    │   └── 56m2/ 58m2/ 59m2/ 75m2/ 119m2/ 122m2/
+    ├── plantas/             ← 23 plantas humanizadas (apartamentos, gardens, comuns, garagens)
     ├── fachada-interativa-assets/   ← base + 4 destaques + 4 recortes (WebP)
     │   └── partes-separadas/        ← as peças que deslizam para fora
     ├── video/               ← teaser (gitignored; sobe ao S3 com -WithVideo)
@@ -90,58 +90,65 @@ rode o script e registre o item em `GALLERY_CONFIG.items`.
 | `fachada` | Fachada | — |
 | `aereas` | Aéreas | — |
 | `areas-comuns` | Áreas Comuns | Convívio · Lazer & Piscina · Bem-Estar · Kids · Serviços |
-| `decorados` | Decorados | 57 · 59 · 60 · 75 · 116 · 122 m² |
+| `decorados` | Decorados | 56,70 · 58,33 · 59,56 · 75,80 · 119,05 · 122,89 m² |
 
 > As áreas comuns ficam todas na mesma pasta; o agrupamento vem do campo
 > `subCategory` de cada item em `GALLERY_CONFIG`.
 
 ### Modo `plantas`
 
-Três cards de abas (`type: `cobertura-plan``), um por grupo — no modo `plantas` o
+Quatro cards de abas (`type: 'cobertura-plan'`), um por grupo. No modo `plantas`, o
 filtro principal são as `subs` da categoria:
 
 | Sub | Card | Abas |
 |-----|------|------|
-| `pl-tipo` | Pavimentos Tipo | 4º (Gardens) · 5º ao 22º · 24º · 25º ao 28º |
-| `pl-comuns` | Térreo, Lazer e Rooftop | 3 |
+| `pl-aptos` | Apartamentos | 56,70 · 58,33 · 59,56 · 75,80 (+ decorado) · 114,68 · 119,05 · 122,89 (+ decorado) m² |
+| `pl-gardens` | Gardens | 80,73 · 90,25 · 90,43 · 94,67 · 111,92 · 183,18 m² |
+| `pl-comuns` | Térreo, Praça e Rooftop | Térreo · Praça 23º andar · Lazer no Rooftop |
 | `pl-garagem` | Subsolos e Garagens | Subsolo 01-02 · Garagem 01-03 |
+
+A legenda de cada aba (tipologia, finais e número de unidades) vem da tabela enviada
+pela incorporadora em 18.11.2026.
 
 ---
 
 ## Plantas
 
-As 12 plantas vêm em **letterbox sobre fundo preto** num quadro de 2500 × 1406, e
-cada uma ocupa uma área diferente dele. Preto não serve num card de fundo claro, e
-recortar cada uma na própria caixa faria o desenho pular ao trocar de aba. Então o
-build recorta cada planta na sua caixa e a recoloca, na mesma posição relativa,
-numa **tela comum pintada de branco** — uma por grupo, já que o registro só precisa
-valer entre as abas de um mesmo card:
+As plantas chegam em dois formatos, e o build trata cada um de um jeito.
 
-| Grupo | Tela comum | Origem no quadro |
-|-------|-----------|------------------|
-| `tipo` | 2252 × 948 | (124, 229) |
-| `garagem` | 2332 × 1112 | (97, 147) |
-| `comuns` | 2332 × 964 | (97, 221) |
+**Apartamentos, gardens, térreo, praça e rooftop** (entrega de 18.11): são PNGs com
+**transparência** em volta do desenho, cada um num tamanho. O build acha a caixa dos
+pixels não transparentes (`alphaextract,bbox`), recorta nela, deixa 4 % de margem e
+pinta o transparente com o papel das plantas (`#FBFAF6`, o `--plan-paper` do
+`index.html`). Sem isso o lightbox, que é escuro, mostraria o desenho sobre preto.
+Não há números para medir; ver `Get-CutoutFilter` no `build_assets.ps1`.
+
+**Subsolos e garagens** vêm em **letterbox sobre fundo preto** num quadro de
+2500 × 1406, e cada uma ocupa uma área diferente dele. Recortar cada uma na própria
+caixa faria o desenho pular ao trocar de aba. Então o build recorta cada planta na
+sua caixa e a recoloca, na mesma posição relativa, numa **tela comum pintada de
+branco** (2332 × 1112, origem (97, 147) no quadro).
 
 As caixas de cada arquivo estão em `$PlanBox` (`build_assets.ps1`), já com 2 px de
-folga para dentro — a transição da tarja para o desenho é antialiasada e viraria um
-fio escuro na borda. **Se a produção reenviar as plantas com outro enquadramento,
-meça de novo antes de rodar o build.**
+folga para dentro, porque a transição da tarja para o desenho é antialiasada e
+viraria um fio escuro na borda. **Se a produção reenviar essas plantas com outro
+enquadramento, meça de novo antes de rodar o build.**
 
-### Nomenclatura dos pavimentos tipo
+### Gardens: número do desenho × final
 
-Os arquivos vieram como `PH_TIPO 01..04`, sem legenda. A numeração abaixo é a
-**oficial da incorporadora** — cada desenho vale para a faixa indicada:
+Os desenhos dos gardens trazem `GARDEN 01..08`, que **não** é o final da unidade.
+Conferido pelo layout contra as plantas tipo, o `GARDEN 0N` é o **final N+1**
+(`GARDEN 08` = final 1). Os pares espelhados com a mesma área (finais 1-2 e 5-6)
+mostram uma planta só:
 
-| Arquivo | Aba (rótulo exibido) | O que o desenho traz |
-|---------|----------------------|----------------------|
-| `pavimento-01` | 4º Pavimento (Gardens) | unidades garden com piscina privativa |
-| `pavimento-02` | Pavimento 5º ao 22º | unidades com balcão |
-| `pavimento-03` | Pavimento 24º | unidades ampliadas com varanda |
-| `pavimento-04` | Pavimento 25º ao 28º | metade com balcão, metade com varanda |
-
-> `TIPO 01` veio em duas revisões (`_R02` e `_R03`); o build usa a **R03**, a mais
-> recente. 23º e 29º não têm planta entregue.
+| Aba | Final | Arquivo |
+|-----|-------|---------|
+| 80,73 m² | 7 | `PLANTA_GARDEN_06` |
+| 90,25 m² | 4 | `PLANTA_GARDEN_03` |
+| 90,43 m² | 3 | `PLANTA_GARDEN_02` |
+| 94,67 m² | 8 | `PLANTA_GARDEN_07` |
+| 111,92 m² | 5 e 6 | `PLANTA_GARDEN_04` |
+| 183,18 m² | 1 e 2 | `PLANTA_GARDEN_08` |
 
 ---
 

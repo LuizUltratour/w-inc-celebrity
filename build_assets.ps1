@@ -7,12 +7,13 @@
     assets/<destino>.webp         imagem do lightbox  (lado maior <= 2600 px, q80)
     assets/thumbs/<destino>.webp  miniatura da grade  (lado maior <=  900 px, q72)
 
-  As plantas humanizadas recebem tratamento próprio (ver $PlanBox abaixo): vêm
-  em letterbox sobre preto, cada uma numa área diferente do quadro, então são
-  recortadas e recolocadas numa tela comum sobre branco. Isso tira as tarjas
-  pretas e mantém os quatro pavimentos em registro entre as abas. Os números
-  valem para o enquadramento da entrega atual — se a produção reenviar as
-  plantas com outra moldura, meça de novo antes de rodar.
+  As plantas humanizadas recebem tratamento próprio, de dois jeitos:
+    - subsolos e garagens (ver $PlanBox) vêm em letterbox sobre preto, cada uma
+      numa área diferente do quadro; são recortadas e recolocadas numa tela
+      comum sobre branco, para ficarem em registro entre as abas;
+    - apartamentos, gardens e térreo/praça/rooftop (ver Get-CutoutFilter) vêm
+      em PNG com transparência; são aparadas no desenho e assentadas sobre o
+      papel das plantas.
 
   Uso:
     ./build_assets.ps1            # gera só o que falta
@@ -45,14 +46,13 @@ if (-not (Test-Path -LiteralPath $Src)) {
 }
 
 # ── PLANTAS ────────────────────────────────────────────────────────
-# As plantas vem em LETTERBOX sobre fundo PRETO num quadro de 2500 x 1406, e
+# Subsolos e garagens vem em LETTERBOX sobre fundo PRETO num quadro de 2500 x 1406, e
 # cada uma ocupa uma area DIFERENTE dele. Dois problemas:
 #   1. preto nao serve — o card de planta tem fundo claro;
 #   2. recortar cada uma na propria caixa faria o desenho "pular" entre as abas.
 # Solucao: cada planta e recortada na SUA caixa e recolocada, na mesma posicao
-# relativa, numa tela comum pintada de branco. Como as plantas estao divididas
-# em TRES cards na galeria, cada grupo tem a sua tela — o registro so precisa
-# valer entre as abas de um mesmo card.
+# relativa, numa tela comum pintada de branco — o registro so precisa valer
+# entre as abas de um mesmo card.
 # Os numeros vieram de medir os pixels nao-pretos de cada arquivo, ja com 2 px
 # de folga para dentro (a transicao tarja->desenho e antialiasada e viraria um
 # fio escuro na borda). Se a producao reenviar as plantas com outro
@@ -60,25 +60,16 @@ if (-not (Test-Path -LiteralPath $Src)) {
 
 # grupo -> tela comum: largura, altura, origem X, origem Y no quadro 2500 x 1406
 $PlanCanvas = @{
-  'tipo'    = @(2252, 948, 124, 229)
   'garagem' = @(2332, 1112, 97, 147)
-  'comuns'  = @(2332, 964, 97, 221)
 }
 
 # saida -> @(grupo, x, y, largura, altura) da caixa do desenho
 $PlanBox = @{
-  'pavimento-01' = @('tipo', 124, 229, 2252, 948)
-  'pavimento-02' = @('tipo', 124, 355, 2233, 696)
-  'pavimento-03' = @('tipo', 181, 277, 2149, 852)
-  'pavimento-04' = @('tipo', 124, 355, 2233, 696)
   'subsolo-01'   = @('garagem', 108, 147, 2284, 1112)
   'subsolo-02'   = @('garagem', 108, 147, 2284, 1112)
   'garagem-01'   = @('garagem', 97, 221, 2332, 964)
   'garagem-02'   = @('garagem', 97, 221, 2332, 964)
   'garagem-03'   = @('garagem', 97, 221, 2332, 964)
-  'terreo'       = @('comuns', 97, 221, 2332, 964)
-  'lazer'        = @('comuns', 134, 355, 2232, 696)
-  'rooftop'      = @('comuns', 131, 333, 2239, 740)
 }
 
 $PlanFullW  = 2332   # nao ha o que ampliar: `min()` evita upscale
@@ -96,6 +87,36 @@ function Get-PlanFilter($name, $targetW) {
   # recorta o desenho, assenta na tela do grupo sobre branco e so entao redimensiona
   "crop=${w}:${h}:${x}:${y}," +
   "pad=${cw}:${ch}:${padX}:${padY}:color=white," +
+  "scale='min(${targetW},iw)':-2:flags=lanczos"
+}
+
+# Plantas da entrega de 18.11 (apartamentos, gardens, terreo/praca/rooftop):
+# PNG com TRANSPARENCIA em volta do desenho, cada uma num tamanho. Nao ha tarja
+# para medir — o recorte sai da caixa dos pixels nao-transparentes
+# (`alphaextract,bbox`), com margem de 4 % do lado maior, e o transparente vira
+# o papel das plantas (o --plan-paper do index.html). Sem isso o lightbox, que
+# e escuro, mostraria o desenho sobre preto.
+$PlanPaper = '0xFBFAF6'
+$CutoutBox = @{}
+
+function Get-CutoutFilter($in, $targetW) {
+  if (-not $CutoutBox.ContainsKey($in)) {
+    # o bbox sai no stderr; no PowerShell 5.1, `2>&1` com 'Stop' viraria erro
+    $ErrorActionPreference = 'Continue'
+    $log =(& ffmpeg -hide_banner -i $in -vf 'alphaextract,bbox=min_val=8' -f null - 2>&1) | Out-String
+    $m = [regex]::Matches($log, 'x1:(\d+) x2:(\d+) y1:(\d+) y2:(\d+)')
+    if ($m.Count -eq 0) { throw "nao achei o desenho em $in" }
+    $g = $m[$m.Count - 1].Groups
+    $x1 = [int]$g[1].Value; $x2 = [int]$g[2].Value
+    $y1 = [int]$g[3].Value; $y2 = [int]$g[4].Value
+    $CutoutBox[$in] = @($x1, $y1, ($x2 - $x1 + 1), ($y2 - $y1 + 1))
+  }
+  $x, $y, $w, $h = $CutoutBox[$in]
+  $pad = [int]([math]::Max($w, $h) * 0.04)
+  $pw = $w + 2 * $pad; $ph = $h + 2 * $pad
+  "crop=${w}:${h}:${x}:${y}," +
+  "split[fg][s];[s]drawbox=c=${PlanPaper}:t=fill,format=rgb24[bg];[bg][fg]overlay=format=auto," +
+  "pad=${pw}:${ph}:${pad}:${pad}:color=${PlanPaper}," +
   "scale='min(${targetW},iw)':-2:flags=lanczos"
 }
 
@@ -125,8 +146,12 @@ foreach ($line in (Get-Content -LiteralPath 'assets-map.tsv' -Encoding UTF8)) {
 
   if ($dst -like 'plantas/*') {
     $plan  = Split-Path -Leaf $dst
-    $full  = Get-PlanFilter $plan $PlanFullW;  $fq = 88
-    $thumb = Get-PlanFilter $plan $PlanThumbW; $tq = 78
+    if ($PlanBox.ContainsKey($plan)) {
+      $full  = Get-PlanFilter $plan $PlanFullW;  $thumb = Get-PlanFilter $plan $PlanThumbW
+    } else {
+      $full  = Get-CutoutFilter $in $PlanFullW;  $thumb = Get-CutoutFilter $in $PlanThumbW
+    }
+    $fq = 88; $tq = 78
   } else {
     $full  = "scale='min(2600,iw)':-2:flags=lanczos"; $fq = 80
     $thumb = "scale='min(900,iw)':-2:flags=lanczos";  $tq = 72
