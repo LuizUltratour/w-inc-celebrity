@@ -1,7 +1,7 @@
 (function (w, d) {
   'use strict';
 
-  var BASE = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/';
+  var BASE = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/w-inc/celebrity/ferramentas/';
   var GALLERY_URL       = BASE + 'index.html';
   var VIDEO_GALLERY_URL = BASE + 'video-gallery.html';
   var FACHADA_URL       = BASE + 'fachada-interativa.html';

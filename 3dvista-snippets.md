@@ -1,4 +1,4 @@
-# Trechos para colar no 3DVista — Aflora Marista
+# Trechos para colar no 3DVista — W Celebrity
 
 Copie daqui. Cada bloco é independente.
 
@@ -9,7 +9,7 @@ Copie daqui. Cada bloco é independente.
 ```js
 (function(){
   var s = document.createElement('script');
-  s.src = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/up-inc/aflora-marista/ferramentas/inject.js?v=' + Date.now();
+  s.src = 'https://skylineip.s3.sa-east-1.amazonaws.com/Tour+Virtual/w-inc/celebrity/ferramentas/inject.js?v=' + Date.now();
   document.head.appendChild(s);
 })();
 ```

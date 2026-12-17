@@ -3,881 +3,630 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galeria — Aflora Marista</title>
-  <link rel="preload" href="assets/fonts/effra-trial-variable.ttf" as="font" type="font/ttf" crossorigin>
+  <title>Galeria — W Celebrity</title>
+  <link rel="preload" href="assets/fonts/CormorantGaramond.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Jost.ttf" as="font" type="font/ttf" crossorigin>
   <style>
-    /* Effra Trial — arquivo VARIÁVEL (eixo wght 100–900): um download cobre
-       todos os pesos usados na tela. `local()` vem primeiro para quem já tem
-       a fonte instalada não baixar nada. */
+    /* Cormorant Garamond (display, serifada) + Jost (texto, geométrica) — ambas
+       OFL, auto-hospedadas em assets/fonts. São arquivos variáveis: um download
+       cobre todos os pesos. */
     @font-face {
-      font-family: 'Effra Trial';
-      src: local('Effra Trial'), local('Effra VF Trial'),
-           url('assets/fonts/effra-trial-variable.ttf') format('truetype-variations');
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
+      font-family: 'Cormorant Garamond';
+      src: url('assets/fonts/CormorantGaramond.ttf') format('truetype');
+      font-weight: 300 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      src: url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype');
+      font-weight: 300 700; font-style: italic; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Jost';
+      src: url('assets/fonts/Jost.ttf') format('truetype');
+      font-weight: 100 900; font-style: normal; font-display: swap;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
     :root {
-      /* Aflora Marista · UP Incorporadora — tema verde-escuro + sálvia.
-         --bg = verde Aflora (212D25) · --accent = sálvia (999783) */
-      --bg: #212D25;            /* verde profundo — cor primária */
-      --bg-2: #1A231D;          /* verde mais escuro — palco do lightbox */
-      --surface: #2B382F;       /* superfície de card (skeleton) */
-      --surface-2: #35443A;     /* superfície elevada / hover */
-      --dark: #EFEEE6;          /* foreground / texto principal (areia clara) */
-      --text-soft: rgba(239,238,230,0.55);
-      --border: rgba(153,151,131,0.22);
-      --border-strong: rgba(153,151,131,0.45);
-      --accent: #999783;        /* sálvia — cor secundária / estado ativo */
-      --accent-ink: #1A231D;    /* texto sobre o sálvia */
-      --accent-soft: rgba(153,151,131,0.14);
-      --dark-bg: #161E18;       /* backdrop do lightbox */
-      --white: #FFFFFF;
-      --plan-paper: #FBFAF6;    /* papel das plantas (desenho precisa de fundo claro) */
-      --plan-ink: #212D25;
-      --font-serif: 'Effra Trial', 'Effra', system-ui, sans-serif;
-      --font-sans: 'Effra Trial', 'Effra', system-ui, sans-serif;
-      --ease: cubic-bezier(0.4, 0, 0.2, 1);
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      /* W Celebrity — bronze sobre grafite quente.
+         O bronze (#BE9A6F) vem do medalhão da marca; o resto é o escuro que o deixa brilhar. */
+      --bg:        #100E0C;
+      --bg-2:      #0A0908;
+      --panel:     #171411;
+      --ink:       #F3EBDD;                    /* creme — texto principal */
+      --ink-soft:  rgba(243,235,221,0.58);
+      --ink-faint: rgba(243,235,221,0.34);
+      --gold:      #C4A076;                    /* bronze */
+      --gold-hi:   #E4CBA6;                    /* bronze claro (destaques) */
+      --gold-ink:  #1A1410;                    /* texto sobre bronze */
+      --line:      rgba(196,160,118,0.22);
+      --line-hi:   rgba(196,160,118,0.55);
+      --paper:     #FFFFFF;                    /* papel das plantas */
+      --serif: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+      --sans:  'Jost', 'Helvetica Neue', system-ui, sans-serif;
+      --ease:  cubic-bezier(0.22, 0.61, 0.36, 1);
+      --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+      --rail: 280px;
     }
 
-    /* Empilhamento da tela: fundo (body) → grafismos (z 1) → conteúdo (z 2).
-       Por isso o bg mora aqui e não no #g-root: se o root tivesse fundo
-       próprio, ele taparia os grafismos. */
     html, body {
       height: 100%;
       overflow: hidden;
-      background: var(--bg) url('assets/brand/bg.webp') center / cover no-repeat;
-      color: var(--dark);
-      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ── ROOT LAYOUT ── */
-    #g-root {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      background: transparent;
-      position: relative;
-      z-index: 2;
-    }
-
-    /* ── GRAFISMOS ANIMADOS (cantos, sempre colados nas bordas) ──
-       Decorativos: camada logo acima do fundo, por baixo do conteúdo. */
-    .graf {
-      position: fixed;
-      width: clamp(78px, 9vw, 150px);
-      height: auto;
-      pointer-events: none;
-      user-select: none;
-      z-index: 1;
-      opacity: 0.9;
-    }
-    #graf-tl { top: 0; left: 0; }
-    #graf-br { bottom: 0; right: 0; }
-    @media (max-width: 600px) { .graf { width: 68px; opacity: 0.75; } }
-
-    /* ── HEADER ── */
-    #g-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      /* a folga à esquerda abre espaço para o grafismo do canto */
-      padding: 10px 24px 10px clamp(92px, 10vw, 168px);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    #g-logo, #g-logo-static {
-      /* Acompanha a largura da tela. O arquivo já vem recortado nas bordas do
-         desenho, então esta altura é toda glifo — o "MARISTA BY UP" da
-         assinatura é miúdo e abaixo de ~48px deixa de ser legível. */
-      height: clamp(48px, 4.8vw, 66px);
-      width: auto;
-      display: block;
-      flex-shrink: 0;
-    }
-    /* o animado é o padrão; o estático entra quando o visitante pediu
-       menos movimento (aí a animação de escrita do logo não roda). */
-    #g-logo-static { display: none; }
-    @media (prefers-reduced-motion: reduce) {
-      #g-logo { display: none; }
-      #g-logo-static { display: block; }
-    }
-
-    #btn-close {
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      transition: background 0.25s var(--ease), color 0.25s var(--ease);
-      color: var(--dark);
-    }
-    #btn-close:hover { background: var(--dark); color: var(--bg); border-color: var(--dark); }
-
-    /* ── FILTER SECTION ── */
-    #g-filters {
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    #filter-main {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 14px 36px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    #filter-main::-webkit-scrollbar { display: none; }
-
-    .f-btn {
-      padding: 7px 20px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--dark);
-      white-space: nowrap;
-      border-radius: 40px;
-      transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.15s var(--ease);
-    }
-    .f-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .f-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
-    .f-btn:active { transform: scale(0.97); }
-
-    /* Sub-filter */
-    #filter-sub {
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transition: max-height 0.38s var(--ease), opacity 0.3s ease;
-    }
-    #filter-sub.open { max-height: 56px; opacity: 1; }
-
-    #filter-sub-inner {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 36px 13px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    #filter-sub-inner::-webkit-scrollbar { display: none; }
-
-    /* Mesmo contraste do filtro principal (borda forte, sem opacidade
-       reduzida) — sobre o verde escuro o cinza de antes sumia. A hierarquia
-       vem só do tamanho. Sem uppercase: os rótulos trazem "m²". */
-    .sf-btn {
-      padding: 6px 17px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      color: var(--dark);
-      white-space: nowrap;
-      border-radius: 40px;
-      transition: border-color 0.22s var(--ease), background 0.22s var(--ease), color 0.22s var(--ease);
-    }
-    .sf-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .sf-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
-
-    /* ── GALLERY SCROLL ── */
-    #g-scroll {
-      flex: 1;
-      overflow-y: auto;
-      scroll-behavior: smooth;
-    }
-    #g-scroll::-webkit-scrollbar { width: 5px; }
-    #g-scroll::-webkit-scrollbar-track { background: var(--bg); }
-    #g-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
-
-    /* ── GRID ── */
-    #g-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      padding: 14px;
-    }
-    @media (max-width: 1100px) { #g-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 700px)  { #g-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 420px)  { #g-grid { grid-template-columns: 1fr; } }
-
-    /* ── SKELETON SHIMMER ── */
-    @keyframes shimmer {
-      0%   { background-position: -400px 0; }
-      100% { background-position:  400px 0; }
-    }
-    .g-card::before {
+    /* Fundo: o render da marca, bem baixo, + um halo bronze que respira no canto */
+    body::before {
       content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        rgba(255,255,255,0.03) 0%,
-        rgba(255,255,255,0.10) 40%,
-        rgba(255,255,255,0.03) 80%
-      );
-      background-size: 800px 100%;
-      animation: shimmer 1.4s infinite linear;
-      z-index: 0;
-      transition: opacity 0.3s ease;
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(900px 600px at 85% -10%, rgba(196,160,118,0.16), transparent 60%),
+        radial-gradient(700px 500px at 0% 110%, rgba(196,160,118,0.09), transparent 60%),
+        url('assets/brand/bg.webp') center / cover no-repeat;
+      opacity: 1;
     }
-    .g-card.loaded::before { opacity: 0; pointer-events: none; }
-
-    /* ── CARD BASE ── */
-    .g-card {
-      position: relative;
-      aspect-ratio: 4/3;
-      overflow: hidden;
-      cursor: pointer;
-      background: var(--surface);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
-      animation: cardIn 0.55s var(--spring) both;
-      transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+    body::after {                    /* escurece o render para virar textura, não imagem */
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(180deg, rgba(16,14,12,0.90), rgba(16,14,12,0.96));
+      pointer-events: none;
     }
-    .g-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--accent);
-      box-shadow: 0 16px 38px rgba(0,0,0,0.42), 0 0 0 1px var(--accent-soft);
-    }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); filter: blur(4px); }
-      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    /* grão de filme — dá tato ao preto */
+    #grain {
+      position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
 
-    .g-card img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      display: block;
-      opacity: 0;
-      transition: opacity 0.35s ease, transform 0.65s var(--ease);
-      position: relative;
-      z-index: 1;
-    }
-    .g-card.loaded img { opacity: 1; }
-    .g-card:hover img { transform: scale(1.06); }
-
-    .card-overlay {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      padding: 32px 14px 13px;
-      background: linear-gradient(to top, rgba(20,28,22,0.94) 0%, rgba(20,28,22,0.55) 58%, transparent 100%);
-      color: #FFFFFF;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      z-index: 2;
-    }
-    .g-card.loaded .card-overlay { opacity: 1; }
-
-    .card-title {
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      line-height: 1.35;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.8);
-    }
-    .card-sub {
-      font-size: 10px;
-      font-weight: 400;
-      /* sem uppercase: as legendas trazem "m²", que viraria "M²" */
-      letter-spacing: 0.07em;
-      opacity: 0.78;
-      margin-top: 4px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    /* ═════════ ESTRUTURA ═════════ */
+    #g-root {
+      position: relative; z-index: 2;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      height: 100vh; height: 100dvh;
     }
 
-    .card-zoom {
-      position: absolute;
-      top: 14px; right: 14px;
-      width: 34px; height: 34px;
-      background: var(--accent);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0;
-      transform: scale(0.75);
-      transition: opacity 0.25s var(--ease), transform 0.3s var(--spring);
-      color: var(--accent-ink);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-      z-index: 2;
-    }
-    .g-card.loaded:hover .card-zoom { opacity: 1; transform: scale(1); }
-
-    /* Plant card */
-    .g-card.is-plant { background: var(--plan-paper); }
-    .g-card.is-plant img { object-fit: contain; padding: 12px; }
-    .g-card.is-plant::before {
-      background: linear-gradient(
-        90deg,
-        rgba(0,0,0,0.04) 0%,
-        rgba(0,0,0,0.09) 40%,
-        rgba(0,0,0,0.04) 80%
-      );
-      background-size: 800px 100%;
-    }
-
-    /* ── COBERTURA SPECIAL CARD ── */
-    .g-card.cob-card {
-      grid-column: span 2;
-      aspect-ratio: unset;
-      cursor: default;
-      display: flex;
-      flex-direction: column;
-      background: var(--plan-paper);
-      color: var(--plan-ink);        /* tinta escura sobre o papel claro das plantas */
-      border: 1px solid rgba(0,0,0,0.10);
-    }
-    .g-card.cob-card:hover { transform: none; box-shadow: 0 6px 20px rgba(0,0,0,0.28); border-color: rgba(0,0,0,0.10); }
-    .g-card.cob-card::before { display: none; }
-    @media (max-width: 700px) { .g-card.cob-card { grid-column: span 2; } }
-    @media (max-width: 420px) { .g-card.cob-card { grid-column: span 1; } }
-
-    /* ── PLANTAS MODE ── */
-    #g-grid.plantas-mode {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      padding: 10px;
-    }
-    #g-grid.plantas-mode .g-card.is-plant,
-    #g-grid.plantas-mode .g-card.cob-card {
-      height: min(600px, calc(100vh - 180px));
-    }
-    #g-grid.plantas-mode .g-card.is-plant {
-      aspect-ratio: unset;
-    }
-    /* cada tipologia é um card único (o filtro principal já separa) —
-       ocupa a largura toda para o desenho respirar */
-    #g-grid.plantas-mode .g-card.cob-card {
-      grid-column: 1 / -1;
-      min-width: 0;   /* sem isto a barra de abas larga alarga a coluna além da tela */
-    }
-    #g-grid.plantas-mode .cob-body {
+    /* ── TRILHO (marca + navegação) ── */
+    #rail {
+      display: flex; flex-direction: column;
+      padding: 34px 30px 30px 38px;
+      border-right: 1px solid var(--line);
       min-height: 0;
     }
-    @media (max-width: 700px) {
-      #g-grid.plantas-mode { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
-      #g-grid.plantas-mode .g-card.cob-card { grid-column: span 1; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img {
+      width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: 0 0 0 1px var(--line-hi), 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .brand-txt { display: flex; flex-direction: column; gap: 6px; }
+    .brand-name {
+      font-family: var(--sans); font-weight: 400; font-size: 13px;
+      letter-spacing: 0.46em; text-transform: uppercase; color: var(--ink);
+      padding-left: 0.46em; margin-left: -0.46em;
+    }
+    .brand-sub {
+      font-family: var(--serif); font-style: italic; font-size: 15px;
+      color: var(--gold); letter-spacing: 0.02em;
     }
 
-    .cob-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 22px 14px;
-      border-bottom: 1px solid rgba(0,0,0,0.10);
-      flex-shrink: 0;
-      flex-wrap: wrap;
-      gap: 12px;
+    #nav { margin: auto 0; padding: 28px 0; display: flex; flex-direction: column; }
+    .nv {
+      position: relative;
+      display: grid; grid-template-columns: 38px 1fr; align-items: baseline;
+      text-align: left; padding: 9px 0;
+      color: var(--ink-faint);
+      transition: color 0.4s var(--ease), transform 0.5s var(--ease);
+    }
+    .nv i {
+      font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 400;
+      letter-spacing: 0.24em; color: var(--gold); opacity: 0.55;
+      transition: opacity 0.4s var(--ease);
+    }
+    .nv span {
+      font-family: var(--serif); font-size: 27px; font-weight: 500; line-height: 1.1;
+      letter-spacing: 0.005em;
+    }
+    .nv::after {                 /* fio bronze que se estende sob o item ativo */
+      content: ''; position: absolute; left: 38px; bottom: 3px; height: 1px; width: 100%;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease);
+    }
+    .nv:hover { color: var(--ink-soft); transform: translateX(4px); }
+    .nv:hover i { opacity: 1; }
+    .nv.on { color: var(--ink); transform: translateX(4px); }
+    .nv.on i { opacity: 1; }
+    .nv.on::after { transform: scaleX(1); }
+
+    #subnav { display: flex; flex-direction: column; gap: 2px; padding: 6px 0 0 38px; }
+    #subnav:empty { display: none; }
+    .nvs {
+      text-align: left; padding: 7px 0;
+      font-size: 10.5px; font-weight: 400; letter-spacing: 0.26em; text-transform: uppercase;
+      color: var(--ink-faint); transition: color 0.3s var(--ease);
+    }
+    .nvs::before { content: '—'; margin-right: 10px; color: var(--gold); opacity: 0; transition: opacity 0.3s; }
+    .nvs:hover { color: var(--ink-soft); }
+    .nvs.on { color: var(--gold-hi); }
+    .nvs.on::before { opacity: 1; }
+
+    .rail-foot {
+      font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-faint);
+      line-height: 1.8;
+    }
+    .rail-foot b { display: block; color: var(--gold); font-weight: 400; }
+
+    /* ── CONTEÚDO ── */
+    #g-content {
+      display: flex; flex-direction: column; min-width: 0; min-height: 0;
+      padding: 22px 34px 14px 34px;
     }
 
-    .cob-badge {
-      display: inline-block;
-      padding: 3px 11px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 8.5px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      border-radius: 40px;
-      margin-bottom: 5px;
+    #toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      height: 46px; flex-shrink: 0; margin-bottom: 14px;
     }
-
-    .cob-name {
-      font-family: var(--font-sans);
-      font-size: 16px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
+    #tb-title { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+    #tb-cat {
+      font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .cob-area {
-      font-size: 11px;
-      opacity: 0.4;
-      margin-top: 2px;
-      letter-spacing: 0.04em;
-    }
-    .cob-sub {
-      font-size: 10px;
-      font-weight: 400;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      opacity: 0.45;
-      margin-top: 4px;
-    }
-    /* legenda do pavimento ativo — acompanha a aba selecionada */
-    .cob-note {
-      font-size: 11px;
-      letter-spacing: 0.02em;
-      color: rgba(33,45,37,0.62);
-      margin-top: 6px;
-      min-height: 15px;
-    }
-    .cob-note:empty { display: none; }
-
-    /* Floor tab switcher */
-    .floor-tabs {
-      display: flex;
-      padding: 3px;
-      border: 1px solid var(--border-strong);
-      border-radius: 40px;
-      background: var(--bg);
-      flex-shrink: 0;
-      /* Apartamentos tem 9 abas: no celular a barra rola de lado em vez de estourar o card */
-      max-width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .floor-tabs::-webkit-scrollbar { display: none; }
-    .floor-tab {
-      padding: 5px 16px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      color: var(--dark);
-      opacity: 0.85;   /* legível já no estado inativo; a aba ativa é o sálvia cheio */
-      border-radius: 40px;
+    #tb-count {
+      font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold);
       white-space: nowrap;
-      transition: background 0.22s var(--ease), color 0.22s var(--ease), opacity 0.22s;
     }
-    .floor-tab:hover { opacity: 1; background: var(--accent-soft); }
-    .floor-tab.active { background: var(--accent); color: var(--accent-ink); opacity: 1; }
+    #tb-actions { display: flex; align-items: center; gap: 14px; }
 
-    /* Floor image area */
-    .cob-body {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-      min-height: 280px;
+    .seg {
+      display: inline-flex; padding: 3px; gap: 2px;
+      border: 1px solid var(--line); border-radius: 40px; background: rgba(10,9,8,0.5);
+      backdrop-filter: blur(8px);
     }
-    .floor-wrap {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.38s ease;
+    .seg button {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 40px;
+      font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--ink-soft);
+      transition: background 0.35s var(--ease), color 0.35s var(--ease);
     }
-    .floor-wrap.active { opacity: 1; pointer-events: auto; }
+    .seg button:hover { color: var(--ink); }
+    .seg button.on { background: var(--gold); color: var(--gold-ink); }
+    .seg svg { width: 14px; height: 14px; }
 
-    /* skeleton inside cob body */
-    .floor-skeleton {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        rgba(0,0,0,0.05) 0%,
-        rgba(0,0,0,0.11) 40%,
-        rgba(0,0,0,0.05) 80%
-      );
-      background-size: 800px 100%;
-      animation: shimmer 1.4s infinite linear;
-      transition: opacity 0.3s ease;
-      z-index: 0;
+    .round {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line-hi); color: var(--ink);
+      transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s, transform 0.35s var(--ease);
     }
-    .cob-body.loaded .floor-skeleton { opacity: 0; pointer-events: none; }
+    .round:hover { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .round:active { transform: scale(0.94); }
+    .round:disabled { opacity: 0.25; pointer-events: none; }
 
-    .floor-wrap img {
-      max-width: 100%; max-height: 100%;
-      object-fit: contain;
-      width: 100%; height: 100%;
-      cursor: zoom-in;
-      opacity: 0;
-      transition: opacity 0.35s ease, transform 0.3s ease;
-      position: relative;
-      z-index: 1;
-    }
-    .floor-wrap img.loaded { opacity: 1; }
-    .floor-wrap img:hover { transform: scale(1.015); }
-    .floor-lbl {
-      position: absolute;
-      bottom: 14px; left: 14px;
-      padding: 4px 12px;
-      background: rgba(33,45,37,0.86);
-      color: #FFFFFF;
-      font-size: 9.5px;
-      font-weight: 500;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      border-radius: 40px;
-    }
+    .view { display: none; flex: 1; min-height: 0; }
+    .view.show { display: flex; }
 
-    /* Footer */
-    .cob-footer {
-      padding: 11px 22px;
-      border-top: 1px solid rgba(0,0,0,0.10);
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
+    /* ═════════ VISTA 1 · CINEMA ═════════ */
+    #view-cinema { flex-direction: column; gap: 14px; }
+    #stage {
+      position: relative; flex: 1; min-height: 0; overflow: hidden;
+      background: var(--bg-2); cursor: zoom-in;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px var(--line);
+      touch-action: pan-y;
     }
-    .cob-hint {
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      color: rgba(33,45,37,0.55);
-      text-transform: uppercase;
+    .layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s var(--ease-io); }
+    .layer.on { opacity: 1; z-index: 1; }
+    .layer .blur {
+      position: absolute; inset: -8%; display: none;
+      background-size: cover; background-position: center;
+      filter: blur(38px) brightness(0.62) saturate(1.25);
+    }
+    .layer img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 55%;
+    }
+    .layer.contain .blur { display: block; }
+    .layer.contain img { object-fit: contain; object-position: center; }
+    .layer.on:not(.contain) img { animation: kb 11s var(--ease) both; }
+    @keyframes kb { from { transform: scale(1.075); } to { transform: scale(1); } }
+
+    .stage-shade {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        linear-gradient(0deg, rgba(10,9,8,0.88) 0%, rgba(10,9,8,0.42) 28%, transparent 55%),
+        linear-gradient(90deg, rgba(10,9,8,0.45) 0%, transparent 42%);
+    }
+    .stage-frame {                    /* moldura fina interna — "passe-partout" */
+      position: absolute; inset: 16px; z-index: 3; pointer-events: none;
+      border: 1px solid rgba(228,203,166,0.26);
     }
 
-    /* ── EMPTY STATE ── */
-    #g-empty {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 80px 24px;
-      gap: 10px;
+    #stage-cap {
+      position: absolute; z-index: 4; left: 46px; bottom: 40px; right: 300px; pointer-events: none;
     }
-    #g-empty.show { display: flex; }
-    #g-empty p { font-family: var(--font-serif); font-size: 21px; font-weight: 300; opacity: 0.4; }
-    #g-empty small { font-size: 11px; letter-spacing: 0.06em; opacity: 0.25; }
+    .cap-kicker {
+      font-size: 10px; font-weight: 400; letter-spacing: 0.36em; text-transform: uppercase;
+      color: var(--gold-hi); display: flex; align-items: center; gap: 14px;
+    }
+    .cap-kicker::before { content: ''; width: 34px; height: 1px; background: var(--gold); }
+    .cap-title {
+      font-family: var(--serif); font-weight: 500; line-height: 1.02; letter-spacing: -0.005em;
+      font-size: clamp(34px, 4.6vw, 68px); margin-top: 14px; color: var(--ink);
+      text-shadow: 0 2px 30px rgba(0,0,0,0.5);
+    }
+    .cap-sub {
+      font-family: var(--serif); font-style: italic; font-weight: 400;
+      font-size: clamp(16px, 1.6vw, 23px); color: var(--gold-hi); margin-top: 8px;
+    }
+    .cap-sub:empty { display: none; }
+    #stage-cap.swap > * { animation: capIn 0.9s var(--ease) both; }
+    #stage-cap.swap > *:nth-child(2) { animation-delay: 0.08s; }
+    #stage-cap.swap > *:nth-child(3) { animation-delay: 0.16s; }
+    @keyframes capIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-    /* disclaimer */
+    #stage-ui {
+      position: absolute; z-index: 5; right: 42px; bottom: 36px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 18px;
+    }
+    #stage-count { display: flex; align-items: baseline; gap: 12px; font-family: var(--serif); }
+    #sc-cur { font-size: 44px; font-weight: 500; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums; }
+    .sc-bar { width: 84px; height: 1px; background: rgba(243,235,221,0.25); position: relative; align-self: center; }
+    .sc-bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transition: transform 0.7s var(--ease); }
+    #sc-tot { font-size: 18px; color: var(--ink-soft); font-variant-numeric: lining-nums; }
+    .stage-btns { display: flex; gap: 10px; }
+    .stage-btns .round { background: rgba(10,9,8,0.45); backdrop-filter: blur(8px); width: 48px; height: 48px; }
+    .stage-btns .round:hover { background: var(--gold); }
+
+    #strip-wrap { flex-shrink: 0; position: relative; }
+    #strip-wrap::after {              /* esmaece a borda direita da fita */
+      content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 56px; pointer-events: none;
+      background: linear-gradient(270deg, #0f0d0b, transparent);
+    }
+    #strip {
+      display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 6px 2px 8px;
+      scroll-behavior: smooth;
+    }
+    #strip::-webkit-scrollbar { display: none; }
+    .th {
+      position: relative; flex: 0 0 auto; width: 144px; aspect-ratio: 16 / 10; overflow: hidden;
+      opacity: 0.46; transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+      background: var(--panel);
+    }
+    .th img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s var(--ease); }
+    .th::after {                     /* fio bronze de "fotograma ativo" */
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold);
+      transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease);
+    }
+    .th:hover { opacity: 0.85; }
+    .th:hover img { transform: scale(1.08); }
+    .th.on { opacity: 1; }
+    .th.on::after { transform: scaleX(1); }
+
+    /* ═════════ VISTA 2 · MOSAICO ═════════ */
+    #view-mosaic { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-hi) transparent; padding-right: 6px; }
+    #mosaic {
+      width: 100%; align-self: flex-start;
+      display: grid; grid-template-columns: repeat(12, 1fr);
+      grid-auto-rows: clamp(120px, 11.5vw, 190px); gap: 10px;
+    }
+    .tile {
+      position: relative; overflow: hidden; cursor: zoom-in; background: var(--panel);
+      animation: tileIn 0.9s var(--ease) both;
+    }
+    .tile.s-big  { grid-column: span 7; grid-row: span 2; }
+    .tile.s-sm   { grid-column: span 5; grid-row: span 1; }
+    .tile.s-half { grid-column: span 6; grid-row: span 2; }
+    .tile.s-full { grid-column: span 12; grid-row: span 2; }
+    @keyframes tileIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+    .tile img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 1.2s var(--ease), filter 0.6s var(--ease);
+      filter: saturate(0.92);
+    }
+    .tile.portrait img { object-position: center 28%; }
+    .tile:hover img { transform: scale(1.06); filter: saturate(1.05); }
+    .tile::before {
+      content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(0deg, rgba(10,9,8,0.82), transparent 55%);
+      opacity: 0.55; transition: opacity 0.5s var(--ease);
+    }
+    .tile:hover::before { opacity: 1; }
+    .tile::after {                    /* moldura bronze que "desenha" no hover */
+      content: ''; position: absolute; inset: 12px; z-index: 2; pointer-events: none;
+      border: 1px solid var(--gold-hi); opacity: 0; transform: scale(1.04);
+      transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
+    }
+    .tile:hover::after { opacity: 0.6; transform: none; }
+    .tile-cap {
+      position: absolute; z-index: 3; left: 24px; right: 24px; bottom: 22px;
+      transform: translateY(8px); transition: transform 0.6s var(--ease);
+    }
+    .tile:hover .tile-cap { transform: none; }
+    .tile-cap b {
+      display: block; font-family: var(--serif); font-weight: 500; font-size: 24px; line-height: 1.05;
+    }
+    .tile-cap small {
+      display: block; margin-top: 5px; font-family: var(--serif); font-style: italic; font-size: 15px;
+      color: var(--gold-hi); opacity: 0.9;
+    }
+    .tile-cap small:empty { display: none; }
+    .tile-n {
+      position: absolute; z-index: 3; top: 20px; left: 24px;
+      font-size: 10px; letter-spacing: 0.3em; color: var(--gold-hi); opacity: 0.85;
+    }
+
+    /* ═════════ VISTA 3 · PLANTAS ═════════ */
+    #view-plans { gap: 22px; }
+    #plan-stage {
+      position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--paper);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px var(--line-hi);
+      display: flex; align-items: center; justify-content: center; cursor: zoom-in;
+    }
+    #plan-stage::before {              /* quadriculado de prancheta, quase invisível */
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(60,45,30,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(60,45,30,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    #plan-img {
+      position: relative; max-width: 100%; max-height: 100%; width: 100%; height: 100%;
+      object-fit: contain; padding: 38px 38px 64px; opacity: 0; transform: scale(0.985);
+      transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+    }
+    #plan-img.in { opacity: 1; transform: none; }
+    .plan-tag {
+      position: absolute; left: 26px; bottom: 22px; z-index: 2;
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #6f5a41;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .plan-tag::before { content: ''; width: 28px; height: 1px; background: #a88a63; }
+    .plan-hint {
+      position: absolute; right: 24px; bottom: 20px; z-index: 2; width: 38px; height: 38px;
+      display: flex; align-items: center; justify-content: center; border-radius: 50%;
+      border: 1px solid rgba(111,90,65,0.4); color: #6f5a41;
+    }
+    #plan-list { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; overflow-y: auto; scrollbar-width: none; }
+    #plan-list::-webkit-scrollbar { display: none; }
+    .pl {
+      position: relative; text-align: left; padding: 18px 0 18px 0;
+      border-top: 1px solid var(--line); color: var(--ink-faint);
+      display: grid; grid-template-columns: 46px 1fr; align-items: baseline;
+      transition: color 0.4s var(--ease), padding 0.5s var(--ease);
+    }
+    .pl:last-child { border-bottom: 1px solid var(--line); }
+    .pl i { font-style: normal; font-family: var(--serif); font-size: 22px; color: var(--gold); opacity: 0.6; }
+    .pl b { display: block; font-family: var(--serif); font-weight: 500; font-size: 25px; line-height: 1.1; }
+    .pl small {
+      display: block; margin-top: 7px; font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; opacity: 0.8;
+    }
+    .pl::before {
+      content: ''; position: absolute; left: 0; top: -1px; height: 1px; width: 100%;
+      background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease);
+    }
+    .pl:hover { color: var(--ink-soft); }
+    .pl.on { color: var(--ink); padding-left: 10px; }
+    .pl.on i { opacity: 1; }
+    .pl.on::before { transform: scaleX(1); }
+
+    /* ═════════ RODAPÉ / VAZIO ═════════ */
     #g-disclaimer {
-      text-align: center;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      opacity: 0.4;
-      padding: 8px 16px 14px;
+      flex-shrink: 0; text-align: center; padding-top: 10px;
+      font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-faint);
     }
+    #g-empty { display: none; flex: 1; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+    #g-empty.show { display: flex; }
+    #g-empty p { font-family: var(--serif); font-style: italic; font-size: 28px; color: var(--ink-soft); }
 
-    /* ── LIGHTBOX ── */
+    /* ═════════ LIGHTBOX ═════════ */
     #lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 9000;
-      display: flex;
-      flex-direction: column;
-      background: rgba(22,30,24,0.985);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+      position: fixed; inset: 0; z-index: 9000;
+      display: flex; flex-direction: column;
+      background: rgba(8,7,6,0.97);
+      backdrop-filter: blur(14px);
+      opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease);
     }
     #lightbox.open { opacity: 1; pointer-events: auto; }
-    #lightbox > * { transform: translateY(8px) scale(0.99); transition: transform 0.35s var(--ease); }
-    #lightbox.open > * { transform: translateY(0) scale(1); }
+    #lightbox > * { transform: translateY(10px); transition: transform 0.6s var(--ease); }
+    #lightbox.open > * { transform: none; }
 
-    #lb-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: 20px 32px;
-      flex-shrink: 0;
-    }
-    #lb-title {
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      color: #FFFFFF;
-      letter-spacing: 0.02em;
-    }
-    #lb-sub {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.07em;   /* idem .card-sub: preserva o "m²" minúsculo */
-      color: rgba(255,255,255,0.45);
-      margin-top: 4px;
-    }
-    #lb-counter {
-      font-size: 11px;
-      color: rgba(255,255,255,0.35);
-      letter-spacing: 0.06em;
-      padding-top: 4px;
-    }
-    #lb-close {
-      width: 38px; height: 38px;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: transparent;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      color: #FFFFFF;
-      transition: background 0.22s, border-color 0.22s;
-      flex-shrink: 0;
-    }
-    #lb-close:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    #lb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px 36px 8px; flex-shrink: 0; }
+    #lb-title { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.05; color: var(--ink); }
+    #lb-sub { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--gold-hi); margin-top: 4px; }
+    #lb-sub:empty { display: none; }
+    #lb-right { display: flex; align-items: center; gap: 22px; }
+    #lb-counter { font-family: var(--serif); font-size: 18px; color: var(--ink-soft); letter-spacing: 0.08em; font-variant-numeric: lining-nums; }
+    #lb-close { width: 44px; height: 44px; }
 
-    #lb-body {
-      flex: 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 12px 80px;
-    }
-
-    #lb-img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    /* Nav arrows */
-    .lb-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 46px; height: 46px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: transparent;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      color: #FFFFFF;
-      transition: background 0.22s, border-color 0.22s;
-    }
-    .lb-nav:hover { background: var(--accent); border-color: var(--accent); }
-    .lb-nav:disabled { opacity: 0.18; cursor: default; }
-    #lb-prev { left: 20px; }
-    #lb-next { right: 20px; }
-
-    #lb-foot {
-      padding: 12px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      gap: 12px;
-    }
-    #lb-notice {
-      font-size: 10.5px;
-      color: rgba(255,255,255,0.35);
-      letter-spacing: 0.06em;
-      padding: 6px 18px;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 40px;
-    }
-    #lb-notice:empty { display: none; }
-
-    /* ── ZOOM CONTROLS ── */
-    #lb-zoom-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .lb-zoom-btn {
-      width: 32px; height: 32px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: transparent;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      color: #FFFFFF;
-      font-size: 18px;
-      line-height: 1;
-      transition: background 0.2s, border-color 0.2s;
-      flex-shrink: 0;
-      user-select: none;
-    }
-    .lb-zoom-btn:hover { background: var(--accent); border-color: var(--accent); }
-    .lb-zoom-btn:disabled { opacity: 0.2; cursor: default; }
-    #lb-zoom-level {
-      font-size: 10.5px;
-      color: rgba(255,255,255,0.45);
-      letter-spacing: 0.06em;
-      min-width: 36px;
-      text-align: center;
-    }
-
-    /* image zoom/pan state */
-    #lb-img {
-      cursor: zoom-in;
-      transform-origin: center center;
-      will-change: transform;
-      transition: opacity 0.18s ease;
-    }
+    #lb-body { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px 92px; }
+    #lb-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; cursor: zoom-in; transform-origin: center center; will-change: transform; transition: opacity 0.18s ease; }
     #lb-img.zoomed { cursor: grab; }
     #lb-img.dragging { cursor: grabbing; transition: none; }
 
-    /* ── TRANSIÇÃO DE NAVEGAÇÃO (setas prev/next) ── */
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; }
+    #lb-prev { left: 26px; }
+    #lb-next { right: 26px; }
+
+    #lb-foot { padding: 12px 36px 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 12px; }
+    #lb-zoom-bar { display: flex; align-items: center; gap: 10px; }
+    .lb-zoom-btn { width: 36px; height: 36px; font-size: 18px; line-height: 1; }
+    #lb-zoom-level { font-size: 10.5px; color: var(--ink-soft); letter-spacing: 0.2em; min-width: 46px; text-align: center; }
+    #lb-notice { font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-faint); }
+    #lb-notice:empty { display: none; }
+
     @keyframes lbOutLeft  { to   { opacity: 0; transform: translateX(-42px); } }
     @keyframes lbOutRight { to   { opacity: 0; transform: translateX(42px);  } }
     @keyframes lbInRight  { from { opacity: 0; transform: translateX(48px);  } to { opacity: 1; transform: translateX(0); } }
     @keyframes lbInLeft   { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes lbFadeIn   { from { opacity: 0; }                                to { opacity: 1; } }
+    @keyframes lbFadeIn   { from { opacity: 0; } to { opacity: 1; } }
     #lb-img.o-next { animation: lbOutLeft  0.16s var(--ease) forwards; }
     #lb-img.o-prev { animation: lbOutRight 0.16s var(--ease) forwards; }
-    #lb-img.i-next { animation: lbInRight  0.40s var(--spring); }
-    #lb-img.i-prev { animation: lbInLeft   0.40s var(--spring); }
-    #lb-img.i-fade { animation: lbFadeIn   0.24s var(--ease);  }
+    #lb-img.i-next { animation: lbInRight  0.5s var(--ease); }
+    #lb-img.i-prev { animation: lbInLeft   0.5s var(--ease); }
+    #lb-img.i-fade { animation: lbFadeIn   0.3s var(--ease); }
 
-    /* ── TOUCH / SWIPE hint on lightbox nav ── */
-    @media (hover: none) {
-      .card-zoom { opacity: 1; transform: scale(1); }
-      .g-card:hover img { transform: none; }
+    /* ═════════ RESPONSIVO ═════════ */
+    @media (max-width: 1180px) {
+      :root { --rail: 236px; }
+      #rail { padding: 30px 22px 26px 28px; }
+      .nv span { font-size: 24px; }
+      #stage-cap { right: 240px; left: 38px; }
+      #plan-list { width: 250px; }
     }
 
-    /* ── TABLET (≤ 900px) ── */
+    /* ≤ 900px: o trilho vira barra superior; a navegação rola de lado */
     @media (max-width: 900px) {
-      #filter-main { padding: 12px 20px; gap: 5px; }
-      #filter-sub-inner { padding: 6px 20px 10px; }
-      #lb-head { padding: 16px 20px; }
-      #lb-body { padding: 8px 60px; }
-      #lb-prev { left: 10px; }
-      #lb-next { right: 10px; }
-    }
+      #g-root { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      #rail { min-width: 0; }
+      .plan-tag { display: none; }
+      #rail { flex-direction: column; padding: 12px 14px 0; border-right: 0; border-bottom: 1px solid var(--line); gap: 2px; }
+      .brand { gap: 11px; min-height: 44px; padding-right: 150px; }
+      .brand img { width: 40px; height: 40px; }
+      .brand-name { font-size: 11px; letter-spacing: 0.4em; }
+      .brand-sub { font-size: 13px; }
+      #nav { margin: 0; padding: 4px 0 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 22px; }
+      #nav::-webkit-scrollbar { display: none; }
+      .nv { display: block; padding: 8px 0 10px; flex-shrink: 0; }
+      .nv i { display: none; }
+      .nv span { font-size: 21px; white-space: nowrap; }
+      .nv::after { left: 0; bottom: 4px; }
+      .nv:hover, .nv.on { transform: none; }
+      #subnav { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 0 0 8px; gap: 18px; }
+      #subnav::-webkit-scrollbar { display: none; }
+      .nvs { white-space: nowrap; padding: 6px 0; }
+      .rail-foot { display: none; }
 
-    /* ── MOBILE (≤ 600px) ── */
-    @media (max-width: 600px) {
-      /* a folga à esquerda continua sendo a do grafismo do canto */
-      #g-header { padding: 8px 14px 8px 84px; }
-      #g-logo, #g-logo-static { height: 36px; }
+      #g-content { padding: 12px 12px 8px; }
+      #toolbar { position: absolute; top: 9px; right: 12px; height: auto; margin: 0; z-index: 10; }
+      #tb-title, .seg button span { display: none; }
+      .seg button { padding: 9px 11px; }
+      #tb-actions { gap: 8px; }
+      .round { width: 44px; height: 44px; }
 
-      #filter-main { padding: 10px 12px; gap: 6px; }
-      #filter-sub-inner { padding: 6px 12px 10px; }
-      .f-btn { padding: 6px 14px; font-size: 10.5px; }
-      .sf-btn { padding: 4px 12px; }
+      #stage-cap { left: 26px; right: 26px; bottom: 74px; }
+      .cap-title { font-size: clamp(28px, 8vw, 44px); }
+      #stage-ui { flex-direction: row-reverse; align-items: center; left: 26px; right: 26px; bottom: 22px; justify-content: space-between; }
+      #sc-cur { font-size: 30px; }
+      .sc-bar { width: 44px; }
+      .stage-btns .round { width: 42px; height: 42px; }
+      .stage-frame { inset: 10px; }
+      .th { width: 104px; }
 
-      /* grid */
-      #g-grid { gap: 2px; padding: 2px; }
+      #mosaic { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 8px; }
+      .tile, .tile.s-big, .tile.s-sm, .tile.s-half, .tile.s-full { grid-column: 1; grid-row: auto; aspect-ratio: 16 / 10; }
+      .tile.portrait { aspect-ratio: 4 / 5; }
+      .tile-cap b { font-size: 21px; }
 
-      /* card text */
-      .card-title { font-size: 11.5px; }
+      #view-plans { flex-direction: column; gap: 12px; }
+      #plan-img { padding: 18px 14px 50px; }
+      #plan-list { width: 100%; flex-direction: row; overflow-x: auto; justify-content: flex-start; gap: 18px; flex: 0 0 auto; }
+      .pl { flex: 0 0 auto; border: 0 !important; padding: 8px 0 !important; grid-template-columns: auto; }
+      .pl i, .pl small { display: none; }
+      .pl b { font-size: 20px; white-space: nowrap; }
+      .pl::before { top: auto; bottom: 0; }
 
-      /* cob-card header stacks vertically */
-      .cob-header { flex-direction: column; align-items: flex-start; padding: 14px 16px 10px; gap: 10px; }
-      .cob-name { font-size: 16px; }
-      .cob-body { min-height: 200px; }
-      .cob-footer { padding: 9px 16px; }
-
-      /* lightbox */
-      #lb-head { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
-      #lb-title { font-size: 14px; }
-      #lb-body { padding: 0; }
-
-      /* arrows float over image on mobile */
-      #lb-prev, #lb-next {
-        width: 38px; height: 38px;
-        background: rgba(22,30,24,0.62);
-        border-color: transparent;
-      }
+      #lb-head { padding: 14px 16px 4px; }
+      #lb-title { font-size: 22px; }
+      #lb-body { padding: 4px 0; }
+      .lb-nav { width: 44px; height: 44px; background: rgba(8,7,6,0.55); backdrop-filter: blur(6px); }
       #lb-prev { left: 8px; }
       #lb-next { right: 8px; }
-      #lb-foot { padding: 8px 14px; }
-      #lb-notice { font-size: 9.5px; padding: 4px 14px; }
+      #lb-foot { padding: 8px 16px 16px; }
+      .lb-zoom-btn { width: 42px; height: 42px; }
     }
 
-    /* ── VERY SMALL (≤ 360px) ── */
-    @media (max-width: 360px) {
-      .f-btn { padding: 5px 10px; font-size: 10px; }
-      .floor-tab { padding: 4px 10px; font-size: 10px; }
+    @media (max-width: 480px) {
+      #lb-notice { font-size: 8.5px; letter-spacing: 0.18em; }
+      #lb-counter { display: none; }
     }
 
-    /* ── TOQUE (≤ 900px): alvos confortáveis e rótulos legíveis ──
-       Só cresce a área clicável (min-height + flex), sem mexer no visual
-       de desktop nem no tamanho das fontes principais. */
-    @media (max-width: 900px) {
-      #btn-close { width: 44px; height: 44px; }
+    @media (hover: none) { .tile-cap { transform: none; } .tile::before { opacity: 1; } }
 
-      .f-btn, .sf-btn, .floor-tab {
-        display: inline-flex; align-items: center; justify-content: center;
-      }
-      .f-btn     { min-height: 40px; }
-      .sf-btn    { min-height: 40px; }
-      .floor-tab { min-height: 40px; }
-
-      /* linhas de filtro acompanham os botões mais altos */
-      #filter-main     { padding-top: 8px; padding-bottom: 8px; }
-      #filter-sub-inner { padding-top: 4px; padding-bottom: 8px; }
-
-      /* controles do lightbox — por ID, senão a regra de ≤600px vence
-         por especificidade e as setas voltam para 38px */
-      #lb-close { width: 44px; height: 44px; }
-      #lb-prev, #lb-next { width: 44px; height: 44px; }
-      .lb-zoom-btn { width: 42px; height: 42px; font-size: 17px; }
-
-      /* rótulos secundários: nada abaixo de 10px na tela pequena */
-      .card-sub   { font-size: 10px; }
-      .cob-badge  { font-size: 10px; padding: 4px 11px; }
-      #lb-notice  { font-size: 10px; }
-
-      /* O selo do piso repete a aba ativa logo acima e, em cards baixos,
-         acaba colidindo com o desenho. Some no toque; a aba já informa. */
-      .floor-lbl { display: none; }
-    }
-
-    /* ── ACESSIBILIDADE / DESEMPENHO: respeitar redução de movimento ── */
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-        scroll-behavior: auto !important;
-      }
-      .g-card { animation: none; filter: none; }
-      .g-card:hover { transform: none; }
-      .g-card:hover img { transform: none; }
-      .g-card::before, .floor-skeleton { animation: none; }
-      #lightbox > * { transform: none; }
-      #lb-img.o-next, #lb-img.o-prev, #lb-img.i-next, #lb-img.i-prev, #lb-img.i-fade { animation-duration: 0.001ms; }
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
-
-<!-- Grafismos animados encostados nos cantos (decorativos) -->
-<img class="graf" id="graf-tl" src="assets/brand/graf-superior-esquerdo.webp" alt="" aria-hidden="true">
-<img class="graf" id="graf-br" src="assets/brand/graf-inferior-direito.webp" alt="" aria-hidden="true">
+<div id="grain" aria-hidden="true"></div>
 
 <div id="g-root">
 
-  <!-- Header -->
-  <header id="g-header">
-    <img id="g-logo"        src="assets/brand/logo-animada.webp" alt="Aflora Marista by UP">
-    <img id="g-logo-static" src="assets/brand/logo.webp" alt="Aflora Marista by UP">
-    <button id="btn-close" title="Fechar galeria" aria-label="Fechar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16">
-        <path d="M18 6L6 18M6 6l12 12"/>
-      </svg>
-    </button>
-  </header>
-
-  <!-- Filters -->
-  <div id="g-filters">
-    <div id="filter-main"></div>
-    <div id="filter-sub">
-      <div id="filter-sub-inner"></div>
+  <!-- Trilho: marca + navegação -->
+  <aside id="rail">
+    <div class="brand">
+      <img src="assets/brand/logo.png" alt="W Celebrity">
+      <div class="brand-txt">
+        <span class="brand-name">Celebrity</span>
+        <span class="brand-sub" id="brand-sub">Galeria de Imagens</span>
+      </div>
     </div>
-  </div>
+    <nav id="nav" aria-label="Categorias"></nav>
+    <div id="subnav"></div>
+    <div class="rail-foot"><b>W Celebrity</b>Galeria de imagens</div>
+  </aside>
 
-  <!-- Gallery -->
-  <div id="g-scroll">
-    <div id="g-grid"></div>
-    <div id="g-empty">
-      <p>Nenhuma imagem encontrada</p>
-      <small>Selecione outra categoria</small>
+  <!-- Conteúdo -->
+  <main id="g-content">
+    <div id="toolbar">
+      <div id="tb-title"><span id="tb-cat"></span><span id="tb-count"></span></div>
+      <div id="tb-actions">
+        <div class="seg" id="seg" role="tablist" aria-label="Modo de visualização">
+          <button id="seg-cinema" class="on" role="tab" aria-label="Cinema">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="11" rx="0.5"/><path d="M8 20h8"/></svg><span>Cinema</span>
+          </button>
+          <button id="seg-mosaic" role="tab" aria-label="Mosaico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="11" height="10"/><rect x="16" y="3" width="5" height="5"/><rect x="16" y="10" width="5" height="11"/><rect x="3" y="15" width="11" height="6"/></svg><span>Mosaico</span>
+          </button>
+        </div>
+        <button id="btn-close" class="round" title="Fechar galeria" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
     </div>
-    <p id="g-disclaimer">Imagens meramente ilustrativas.</p>
-  </div>
 
+    <!-- 1 · Cinema -->
+    <section id="view-cinema" class="view show">
+      <div id="stage" aria-live="polite">
+        <div class="layer" id="layer-a"><div class="blur"></div><img alt=""></div>
+        <div class="layer" id="layer-b"><div class="blur"></div><img alt=""></div>
+        <div class="stage-shade"></div>
+        <div class="stage-frame"></div>
+        <div id="stage-cap">
+          <div class="cap-kicker"></div>
+          <h2 class="cap-title"></h2>
+          <p class="cap-sub"></p>
+        </div>
+        <div id="stage-ui">
+          <div id="stage-count"><b id="sc-cur" style="font-weight:500">01</b><span class="sc-bar"><i id="sc-fill"></i></span><span id="sc-tot">00</span></div>
+          <div class="stage-btns">
+            <button class="round" id="st-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="20" height="20"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="round" id="st-next" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="20" height="20"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="strip-wrap"><div id="strip"></div></div>
+    </section>
+
+    <!-- 2 · Mosaico -->
+    <section id="view-mosaic" class="view"><div id="mosaic"></div></section>
+
+    <!-- 3 · Plantas -->
+    <section id="view-plans" class="view">
+      <div id="plan-stage">
+        <img id="plan-img" alt="">
+        <div class="plan-tag" id="plan-tag"></div>
+        <div class="plan-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="17" height="17"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/></svg></div>
+      </div>
+      <div id="plan-list"></div>
+    </section>
+
+    <div id="g-empty"><p>Nenhuma imagem nesta categoria</p></div>
+    <p id="g-disclaimer">Imagens meramente ilustrativas</p>
+  </main>
 </div>
 
 <!-- Lightbox -->
@@ -887,549 +636,395 @@
       <div id="lb-title"></div>
       <div id="lb-sub"></div>
     </div>
-    <div id="lb-counter"></div>
-    <button id="lb-close" aria-label="Fechar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15">
-        <path d="M18 6L6 18M6 6l12 12"/>
-      </svg>
-    </button>
+    <div id="lb-right">
+      <div id="lb-counter"></div>
+      <button id="lb-close" class="round" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
   </div>
   <div id="lb-body">
-    <button id="lb-prev" class="lb-nav" aria-label="Anterior">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
-        <path d="M15 18l-6-6 6-6"/>
-      </svg>
+    <button id="lb-prev" class="lb-nav round" aria-label="Anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="20" height="20"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
     <img id="lb-img" src="" alt="">
-    <button id="lb-next" class="lb-nav" aria-label="Próximo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
-        <path d="M9 18l6-6-6-6"/>
-      </svg>
+    <button id="lb-next" class="lb-nav round" aria-label="Próxima">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="20" height="20"><path d="M9 18l6-6-6-6"/></svg>
     </button>
   </div>
   <div id="lb-foot">
     <div id="lb-zoom-bar">
-      <button class="lb-zoom-btn" id="lb-zoom-out" aria-label="Zoom out" title="Diminuir zoom">−</button>
+      <button class="lb-zoom-btn round" id="lb-zoom-out" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
       <span id="lb-zoom-level">100%</span>
-      <button class="lb-zoom-btn" id="lb-zoom-in" aria-label="Zoom in" title="Aumentar zoom">+</button>
+      <button class="lb-zoom-btn round" id="lb-zoom-in" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
     </div>
-    <div id="lb-notice">Imagens meramente ilustrativas.</div>
+    <div id="lb-notice">Imagens meramente ilustrativas</div>
   </div>
 </div>
 
 <script>
 // ================================================================
 // CONFIGURAÇÃO DA GALERIA
-// Edite GALLERY_CONFIG.items abaixo para adicionar suas imagens.
-// Coloque os arquivos nas pastas dentro de assets/ e atualize
-// os campos src com os nomes exatos dos arquivos.
+// Para acrescentar uma imagem: coloque o render em _originais/, registre-o em
+// assets-map.tsv, rode ./build_assets.ps1 e acrescente uma linha em `items`.
+//   src   = assets/<pasta>/<nome>.webp          (lightbox)
+//   thumb = assets/thumbs/<pasta>/<nome>.webp   (fita e mosaico)
 // ================================================================
 const GALLERY_CONFIG = {
-  projectName: 'AFLORA MARISTA',
-  projectSub:  'Setor Marista · Goiânia · GO',
+  projectName: 'W CELEBRITY',
 
   categories: [
-    { id: 'fachada', label: 'Fachada' },
-    { id: 'aereas',  label: 'Aéreas' },
-    {
-      id: 'areas-comuns', label: 'Áreas Comuns',
-      subs: [
-        { id: 'ac-convivio',  label: 'Convívio' },
-        { id: 'ac-lazer',     label: 'Lazer & Piscina' },
-        { id: 'ac-bem-estar', label: 'Bem-Estar' },
-        { id: 'ac-kids',      label: 'Kids' },
-        { id: 'ac-servicos',  label: 'Serviços' },
-      ]
-    },
-    {
-      id: 'decorados', label: 'Decorados',
-      subs: [
-        { id: 'dec-56',  label: '56,70 m²' },
-        { id: 'dec-58',  label: '58,33 m²' },
-        { id: 'dec-59',  label: '59,56 m²' },
-        { id: 'dec-75',  label: '75,80 m²' },
-        { id: 'dec-119', label: '119,05 m²' },
-        { id: 'dec-122', label: '122,89 m²' },
-      ]
-    },
+    { id: 'fachada',      label: 'Fachada' },
+    { id: 'lazer',        label: 'Lazer' },
+    { id: 'bem-estar',    label: 'Bem-Estar' },
+    { id: 'convivio',     label: 'Convívio' },
+    { id: 'familia',      label: 'Kids & Pet' },
+    { id: 'servicos',     label: 'Serviços' },
+    { id: 'apartamentos', label: 'Apartamentos' },
     {
       id: 'plantas', label: 'Plantas',
       subs: [
-        { id: 'pl-aptos',   label: 'Apartamentos' },
-        { id: 'pl-gardens', label: 'Gardens' },
-        { id: 'pl-comuns',  label: 'Térreo, Praça e Rooftop' },
-        { id: 'pl-garagem', label: 'Subsolos e Garagens' },
+        { id: 'pl-aptos',       label: 'Apartamentos' },
+        { id: 'pl-pavimentos',  label: 'Pavimentos' },
       ]
     },
   ],
 
-  items: [
+  items: (function () {
+    let n = 0;
+    // I(categoria, pasta, arquivo, título, subtítulo, extras)
+    const I = (category, folder, file, title, subtitle, extra) => Object.assign({
+      id: ++n, type: 'image', category, title, subtitle: subtitle || '',
+      src:   `assets/${folder}/${file}.webp`,
+      thumb: `assets/thumbs/${folder}/${file}.webp`,
+    }, extra);
+    // P(sub, arquivo, título, subtítulo) — planta
+    const P = (sub, file, title, subtitle) =>
+      I('plantas', 'plantas', file, title, subtitle, { subCategory: sub, isPlant: true });
 
-    // ═══ FACHADA (torre + acessos) ════════════════════════════════
-    { id:1, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Conjunto',     src:'assets/fachada/fachada-01.webp', thumb:'assets/thumbs/fachada/fachada-01.webp' },
-    { id:2, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Entorno',      src:'assets/fachada/fachada-02.webp', thumb:'assets/thumbs/fachada/fachada-02.webp' },
-    { id:3, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista do Bairro',       src:'assets/fachada/fachada-03.webp', thumb:'assets/thumbs/fachada/fachada-03.webp' },
-    { id:4, type:'image', category:'fachada', title:'Fachada', subtitle:'Perspectiva da Torre',  src:'assets/fachada/fachada-04.webp', thumb:'assets/thumbs/fachada/fachada-04.webp' },
-    { id:5, type:'image', category:'fachada', title:'Fachada', subtitle:'Vista Av. 85',          src:'assets/fachada/fachada-05.webp', thumb:'assets/thumbs/fachada/fachada-05.webp' },
-    { id:6, type:'image', category:'fachada', title:'Fachada', subtitle:'Coroamento',            src:'assets/fachada/fachada-06.webp', thumb:'assets/thumbs/fachada/fachada-06.webp' },
-    { id:7, type:'image', category:'fachada', title:'Acesso',  subtitle:'Esquina e Comércio',    src:'assets/fachada/acesso-01.webp',  thumb:'assets/thumbs/fachada/acesso-01.webp' },
-    { id:8, type:'image', category:'fachada', title:'Acesso',  subtitle:'Embasamento',           src:'assets/fachada/acesso-02.webp',  thumb:'assets/thumbs/fachada/acesso-02.webp' },
-    { id:9, type:'image', category:'fachada', title:'Acesso',  subtitle:'Entrada Principal',     src:'assets/fachada/acesso-03.webp',  thumb:'assets/thumbs/fachada/acesso-03.webp' },
+    return [
+      // ═══ FACHADA ═════════════════════════════════════════════
+      I('fachada','fachada','fachada-01','Fachada','Vista diurna',            { portrait: true }),
+      I('fachada','fachada','fachada-02','Fachada','Vista noturna',           { portrait: true }),
+      I('fachada','fachada','aerea-01','Vista Aérea','Entardecer'),
+      I('fachada','fachada','aerea-02','Vista Aérea','Noturna'),
+      I('fachada','fachada','entrada-01','Acesso','Vista frontal'),
+      I('fachada','fachada','entrada-02','Acesso','Painel W Celebrity'),
+      I('fachada','fachada','entrada-03','Acesso','Chegada de veículos'),
 
-    // ═══ AÉREAS (drone + fotomontagens) ═══════════════════════════
-    { id:20, type:'image', category:'aereas', title:'Vista Aérea',  subtitle:'Perspectiva Superior', src:'assets/aereas/aerea-01.webp', thumb:'assets/thumbs/aereas/aerea-01.webp' },
-    { id:21, type:'image', category:'aereas', title:'Vista Aérea',  subtitle:'Torre e Coroamento',   src:'assets/aereas/aerea-02.webp', thumb:'assets/thumbs/aereas/aerea-02.webp' },
-    { id:22, type:'image', category:'aereas', title:'Fotomontagem', subtitle:'Varandas e Skyline',   src:'assets/aereas/fotomontagem-01.webp', thumb:'assets/thumbs/aereas/fotomontagem-01.webp' },
-    { id:23, type:'image', category:'aereas', title:'Fotomontagem', subtitle:'Inserção Urbana',      src:'assets/aereas/fotomontagem-02.webp', thumb:'assets/thumbs/aereas/fotomontagem-02.webp' },
-    { id:24, type:'image', category:'aereas', title:'Fotomontagem', subtitle:'Vista do Setor',       src:'assets/aereas/fotomontagem-03.webp', thumb:'assets/thumbs/aereas/fotomontagem-03.webp' },
+      // ═══ LAZER ═══════════════════════════════════════════════
+      I('lazer','areas-comuns','piscina-01','Piscina','Espelho d’água'),
+      I('lazer','areas-comuns','piscina-02','Piscina','Solário'),
+      I('lazer','areas-comuns','grill-01','Grill','Deck da piscina'),
+      I('lazer','areas-comuns','grill-02','Grill','Pavilhão gourmet'),
+      I('lazer','areas-comuns','grill-03','Grill','Mesa de convívio'),
+      I('lazer','areas-comuns','bar-molhado','Bar Molhado','Deck e jardim'),
+      I('lazer','areas-comuns','piscina-cobertura-01','Piscina Rooftop','Pôr do sol'),
+      I('lazer','areas-comuns','piscina-cobertura-02','Piscina Rooftop','Vista da cidade'),
+      I('lazer','areas-comuns','quadra','Quadra Poliesportiva'),
 
-    // ═══ ÁREAS COMUNS › CONVÍVIO ══════════════════════════════════
-    { id:40, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Arcos e Jardim de Bambu', src:'assets/areas-comuns/hall-01.webp', thumb:'assets/thumbs/areas-comuns/hall-01.webp' },
-    { id:41, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Estar e Elevadores',      src:'assets/areas-comuns/hall-02.webp', thumb:'assets/thumbs/areas-comuns/hall-02.webp' },
-    { id:42, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Hall de Entrada',  subtitle:'Lounge de Espera',        src:'assets/areas-comuns/hall-03.webp', thumb:'assets/thumbs/areas-comuns/hall-03.webp' },
-    { id:43, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Ambiente Diurno',         src:'assets/areas-comuns/salao-de-festas-01-diurno.webp',     thumb:'assets/thumbs/areas-comuns/salao-de-festas-01-diurno.webp' },
-    { id:44, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Ambiente ao Entardecer',  src:'assets/areas-comuns/salao-de-festas-01-entardecer.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-01-entardecer.webp' },
-    { id:45, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Estar e Mesas',           src:'assets/areas-comuns/salao-de-festas-02.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-02.webp' },
-    { id:46, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Salão de Festas',  subtitle:'Vista Panorâmica',        src:'assets/areas-comuns/salao-de-festas-03.webp', thumb:'assets/thumbs/areas-comuns/salao-de-festas-03.webp' },
-    { id:47, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Terraço do Salão', subtitle:'Estar Suspenso',          src:'assets/areas-comuns/terraco-do-salao.webp',   thumb:'assets/thumbs/areas-comuns/terraco-do-salao.webp' },
-    { id:48, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Gourmet Churrasco 1', subtitle:'Estar e Jantar',          src:'assets/areas-comuns/espaco-gourmet-01.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-01.webp' },
-    { id:49, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Gourmet Churrasco 1', subtitle:'Bancada e Vista',         src:'assets/areas-comuns/espaco-gourmet-02.webp',  thumb:'assets/thumbs/areas-comuns/espaco-gourmet-02.webp' },
-    { id:50, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Wine Bar',        subtitle:'Salão',                    src:'assets/areas-comuns/pub-01.webp', thumb:'assets/thumbs/areas-comuns/pub-01.webp' },
-    { id:51, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Wine Bar',        subtitle:'Bar e Adega',              src:'assets/areas-comuns/pub-02.webp', thumb:'assets/thumbs/areas-comuns/pub-02.webp' },
-    { id:52, type:'image', category:'areas-comuns', subCategory:'ac-convivio', title:'Wine Bar',        subtitle:'Integração com a Praça', src:'assets/areas-comuns/pub-03.webp', thumb:'assets/thumbs/areas-comuns/pub-03.webp' },
+      // ═══ BEM-ESTAR ═══════════════════════════════════════════
+      I('bem-estar','areas-comuns','academia-01','Academia','W Wellness'),
+      I('bem-estar','areas-comuns','academia-02','Academia','Musculação'),
+      I('bem-estar','areas-comuns','yoga','Yoga','Estúdio com vista'),
+      I('bem-estar','areas-comuns','pilates','Pilates','Estúdio de reformer'),
+      I('bem-estar','areas-comuns','spa','SPA','Hidromassagem'),
 
-    // ═══ ÁREAS COMUNS › LAZER & PISCINA ═══════════════════════════
-    { id:60, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Deck e Vista da Cidade', src:'assets/areas-comuns/piscina-01.webp', thumb:'assets/thumbs/areas-comuns/piscina-01.webp' },
-    { id:61, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Piscina',            subtitle:'Solarium, Pergolado e Sauna', src:'assets/areas-comuns/piscina-02.webp', thumb:'assets/thumbs/areas-comuns/piscina-02.webp' },
-    { id:62, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet Churrasco 2 com Piscina', subtitle:'Estar',  src:'assets/areas-comuns/gourmet-da-piscina-01.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-01.webp' },
-    { id:63, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Gourmet Churrasco 2 com Piscina', subtitle:'Jardim', src:'assets/areas-comuns/gourmet-da-piscina-02.webp', thumb:'assets/thumbs/areas-comuns/gourmet-da-piscina-02.webp' },
-    { id:64, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Estar ao Ar Livre',  subtitle:'Varanda Ajardinada',     src:'assets/areas-comuns/estar-ao-ar-livre.webp', thumb:'assets/thumbs/areas-comuns/estar-ao-ar-livre.webp' },
-    { id:65, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge de Lazer',    subtitle:'Camas Balinesas',        src:'assets/areas-comuns/camas-balinesas-01.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-01.webp' },
-    { id:66, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Camas Balinesas',    subtitle:'Junto ao Espelho d’Água', src:'assets/areas-comuns/camas-balinesas-02.webp', thumb:'assets/thumbs/areas-comuns/camas-balinesas-02.webp' },
-    { id:67, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Espelho d’Água',     subtitle:'Estar e Jardim Vertical', src:'assets/areas-comuns/espelho-dagua-01.webp', thumb:'assets/thumbs/areas-comuns/espelho-dagua-01.webp' },
-    { id:68, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Espelho d’Água',     subtitle:'Lounge Coberto',          src:'assets/areas-comuns/espelho-dagua-02.webp', thumb:'assets/thumbs/areas-comuns/espelho-dagua-02.webp' },
-    { id:69, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge do Lazer',    subtitle:'Estar e Vista',           src:'assets/areas-comuns/lounge-do-lazer-01.webp', thumb:'assets/thumbs/areas-comuns/lounge-do-lazer-01.webp' },
-    { id:70, type:'image', category:'areas-comuns', subCategory:'ac-lazer', title:'Lounge do Lazer',    subtitle:'Bancos e Jardim',         src:'assets/areas-comuns/lounge-do-lazer-02.webp', thumb:'assets/thumbs/areas-comuns/lounge-do-lazer-02.webp' },
+      // ═══ CONVÍVIO ════════════════════════════════════════════
+      I('convivio','areas-comuns','hall','Hall de Entrada','Lobby W'),
+      I('convivio','areas-comuns','convivencia','Convivência','Jardim'),
+      I('convivio','areas-comuns','gourmet','Espaço Gourmet'),
+      I('convivio','areas-comuns','festas-01','Salão de Festas','Lounge e mesas'),
+      I('convivio','areas-comuns','festas-02','Salão de Festas','Festa infantil'),
+      I('convivio','areas-comuns','festas-03','Salão de Festas','Espaço kids'),
+      I('convivio','areas-comuns','coworking','Coworking'),
 
-    // ═══ ÁREAS COMUNS › BEM-ESTAR ═════════════════════════════════
-    { id:80, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Cardio e Vista',   src:'assets/areas-comuns/academia-01.webp', thumb:'assets/thumbs/areas-comuns/academia-01.webp' },
-    { id:81, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Sala de Musculação', src:'assets/areas-comuns/academia-02.webp', thumb:'assets/thumbs/areas-comuns/academia-02.webp' },
-    { id:82, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Cardio e Funcional', src:'assets/areas-comuns/academia-03.webp', thumb:'assets/thumbs/areas-comuns/academia-03.webp' },
-    { id:83, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Academia', subtitle:'Musculação e Peso Livre', src:'assets/areas-comuns/academia-04.webp', thumb:'assets/thumbs/areas-comuns/academia-04.webp' },
-    { id:84, type:'image', category:'areas-comuns', subCategory:'ac-bem-estar', title:'Spa',      subtitle:'Sala de Massagem',  src:'assets/areas-comuns/spa.webp',        thumb:'assets/thumbs/areas-comuns/spa.webp' },
+      // ═══ KIDS & PET ══════════════════════════════════════════
+      I('familia','areas-comuns','aquakids','Aqua Kids'),
+      I('familia','areas-comuns','brinquedoteca','Brinquedoteca'),
+      I('familia','areas-comuns','playground','Playground'),
+      I('familia','areas-comuns','petcare','Pet Care','Dog wash'),
+      I('familia','areas-comuns','petplace-01','Pet Place','Praça pet'),
+      I('familia','areas-comuns','petplace-02','Pet Place','Circuito pet'),
 
-    // ═══ ÁREAS COMUNS › KIDS ══════════════════════════════════════
-    { id:90, type:'image', category:'areas-comuns', subCategory:'ac-kids', title:'Brinquedoteca', subtitle:'Estar Infantil',      src:'assets/areas-comuns/brinquedoteca-01.webp', thumb:'assets/thumbs/areas-comuns/brinquedoteca-01.webp' },
-    { id:91, type:'image', category:'areas-comuns', subCategory:'ac-kids', title:'Brinquedoteca', subtitle:'Piscina de Bolinhas', src:'assets/areas-comuns/brinquedoteca-02.webp', thumb:'assets/thumbs/areas-comuns/brinquedoteca-02.webp' },
+      // ═══ SERVIÇOS ════════════════════════════════════════════
+      I('servicos','areas-comuns','market','Market'),
+      I('servicos','areas-comuns','delivery','Delivery','Lockers'),
+      I('servicos','areas-comuns','bicicletario','Bicicletário'),
+      I('servicos','areas-comuns','garagem','Garagem','Recarga para veículos elétricos'),
 
-    // ═══ ÁREAS COMUNS › SERVIÇOS ══════════════════════════════════
-    { id:100, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Coworking',       subtitle:'Estações de Trabalho', src:'assets/areas-comuns/coworking-01.webp',   thumb:'assets/thumbs/areas-comuns/coworking-01.webp' },
-    { id:101, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Cabine Coworking', subtitle:'Integração com a Praça', src:'assets/areas-comuns/coworking-02.webp', thumb:'assets/thumbs/areas-comuns/coworking-02.webp' },
-    { id:102, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Sala de Reunião', subtitle:'Coworking',           src:'assets/areas-comuns/sala-de-reuniao.webp', thumb:'assets/thumbs/areas-comuns/sala-de-reuniao.webp' },
-    { id:103, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Espaço Beauty',   subtitle:'Salão de Beleza',     src:'assets/areas-comuns/espaco-beauty.webp',  thumb:'assets/thumbs/areas-comuns/espaco-beauty.webp' },
-    { id:104, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Lavanderia',      subtitle:'Compartilhada',       src:'assets/areas-comuns/lavanderia.webp',     thumb:'assets/thumbs/areas-comuns/lavanderia.webp' },
-    { id:105, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Minimercado',     subtitle:'Autoatendimento',     src:'assets/areas-comuns/minimercado.webp',    thumb:'assets/thumbs/areas-comuns/minimercado.webp' },
-    { id:106, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Delivery',        subtitle:'Armários de Encomendas', src:'assets/areas-comuns/delivery.webp',    thumb:'assets/thumbs/areas-comuns/delivery.webp' },
-    { id:107, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Pet Groomer',     subtitle:'Banho e Tosa',        src:'assets/areas-comuns/pet-care.webp',       thumb:'assets/thumbs/areas-comuns/pet-care.webp' },
-    { id:108, type:'image', category:'areas-comuns', subCategory:'ac-servicos', title:'Bike Station',    subtitle:'Pit Stop e Bike Wash', src:'assets/areas-comuns/bicicletario.webp',   thumb:'assets/thumbs/areas-comuns/bicicletario.webp' },
+      // ═══ APARTAMENTOS (decorados) ════════════════════════════
+      I('apartamentos','decorados','sala-01','Living','Tipo padrão'),
+      I('apartamentos','decorados','sala-02','Living','Tipo padrão'),
+      I('apartamentos','decorados','sala-marcia','Living','Tipo padrão'),
+      I('apartamentos','decorados','sacada','Varanda','Tipo padrão'),
+      I('apartamentos','decorados','suite','Suíte','Tipo padrão'),
+      I('apartamentos','decorados','sala-tipo-02','Living','Tipo 02'),
 
-    // ═══ DECORADOS › 56,70 m² — 2 suítes borboleta ══════════════════════
-    { id:120, type:'image', category:'decorados', subCategory:'dec-56', title:'Living',                 subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/living-01.webp', thumb:'assets/thumbs/decorados/56m2/living-01.webp' },
-    { id:121, type:'image', category:'decorados', subCategory:'dec-56', title:'Living',                 subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/living-02.webp', thumb:'assets/thumbs/decorados/56m2/living-02.webp' },
-    { id:122, type:'image', category:'decorados', subCategory:'dec-56', title:'Living',                 subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/living-03.webp', thumb:'assets/thumbs/decorados/56m2/living-03.webp' },
-    { id:123, type:'image', category:'decorados', subCategory:'dec-56', title:'Suíte Master',           subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/56m2/suite-master-01.webp' },
-    { id:124, type:'image', category:'decorados', subCategory:'dec-56', title:'Suíte Master',           subtitle:'56,70 m² · 2 suítes borboleta', src:'assets/decorados/56m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/56m2/suite-master-02.webp' },
+      // ═══ PLANTAS › APARTAMENTOS ══════════════════════════════
+      P('pl-aptos','apto-tipo-padrao','Apartamento Tipo Padrão','Layout 01'),
+      P('pl-aptos','apto-tipo-padrao-marcia','Apartamento Tipo Padrão','Layout 02'),
+      P('pl-aptos','apto-tipo-02','Tipo 02','Planta humanizada'),
 
-    // ═══ DECORADOS › 58,33 m² — 2 quartos sendo uma suíte ═══════════════
-    { id:130, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-01.webp', thumb:'assets/thumbs/decorados/58m2/living-01.webp' },
-    { id:131, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-02.webp', thumb:'assets/thumbs/decorados/58m2/living-02.webp' },
-    { id:132, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-03.webp', thumb:'assets/thumbs/decorados/58m2/living-03.webp' },
-    { id:133, type:'image', category:'decorados', subCategory:'dec-58', title:'Living',                 subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/living-04.webp', thumb:'assets/thumbs/decorados/58m2/living-04.webp' },
-    { id:134, type:'image', category:'decorados', subCategory:'dec-58', title:'Suíte Master',           subtitle:'58,33 m² · 2 quartos sendo uma suíte', src:'assets/decorados/58m2/suite-master.webp', thumb:'assets/thumbs/decorados/58m2/suite-master.webp' },
-
-    // ═══ DECORADOS › 59,56 m² — 2 suítes borboleta ══════════════════════
-    { id:140, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',                 subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/living-01.webp', thumb:'assets/thumbs/decorados/59m2/living-01.webp' },
-    { id:141, type:'image', category:'decorados', subCategory:'dec-59', title:'Jantar',                 subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/jantar.webp', thumb:'assets/thumbs/decorados/59m2/jantar.webp' },
-    { id:142, type:'image', category:'decorados', subCategory:'dec-59', title:'Living',                 subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/living-02.webp', thumb:'assets/thumbs/decorados/59m2/living-02.webp' },
-    { id:143, type:'image', category:'decorados', subCategory:'dec-59', title:'Suíte Master',           subtitle:'59,56 m² · 2 suítes borboleta', src:'assets/decorados/59m2/suite-master.webp', thumb:'assets/thumbs/decorados/59m2/suite-master.webp' },
-
-    // ═══ DECORADOS › 75,80 m² — 2 suítes + lavabo ═══════════════════════
-    { id:150, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',                 subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/living-01.webp', thumb:'assets/thumbs/decorados/75m2/living-01.webp' },
-    { id:151, type:'image', category:'decorados', subCategory:'dec-75', title:'Living',                 subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/living-02.webp', thumb:'assets/thumbs/decorados/75m2/living-02.webp' },
-    { id:152, type:'image', category:'decorados', subCategory:'dec-75', title:'Cozinha',                subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/cozinha.webp', thumb:'assets/thumbs/decorados/75m2/cozinha.webp' },
-    { id:153, type:'image', category:'decorados', subCategory:'dec-75', title:'Suíte Master',           subtitle:'75,80 m² · 2 suítes + lavabo', src:'assets/decorados/75m2/suite-master.webp', thumb:'assets/thumbs/decorados/75m2/suite-master.webp' },
-
-    // ═══ DECORADOS › 119,05 m² — 3 suítes + lavabo ══════════════════════
-    { id:160, type:'image', category:'decorados', subCategory:'dec-119', title:'Cozinha',                subtitle:'119,05 m² · 3 suítes + lavabo', src:'assets/decorados/119m2/cozinha.webp', thumb:'assets/thumbs/decorados/119m2/cozinha.webp' },
-    { id:161, type:'image', category:'decorados', subCategory:'dec-119', title:'Living',                 subtitle:'119,05 m² · 3 suítes + lavabo', src:'assets/decorados/119m2/living.webp', thumb:'assets/thumbs/decorados/119m2/living.webp' },
-    { id:162, type:'image', category:'decorados', subCategory:'dec-119', title:'Suíte Master',           subtitle:'119,05 m² · 3 suítes + lavabo', src:'assets/decorados/119m2/suite-master.webp', thumb:'assets/thumbs/decorados/119m2/suite-master.webp' },
-
-    // ═══ DECORADOS › 122,89 m² — 3 suítes + lavabo + churrasqueira + elevador privativo ═══
-    // Decorado assinado por Mariela Romano (entrega de 18.11).
-    { id:170, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-01.webp', thumb:'assets/thumbs/decorados/122m2/living-01.webp' },
-    { id:171, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-02.webp', thumb:'assets/thumbs/decorados/122m2/living-02.webp' },
-    { id:172, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-03.webp', thumb:'assets/thumbs/decorados/122m2/living-03.webp' },
-    { id:173, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-04.webp', thumb:'assets/thumbs/decorados/122m2/living-04.webp' },
-    { id:174, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-05.webp', thumb:'assets/thumbs/decorados/122m2/living-05.webp' },
-    { id:175, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-06.webp', thumb:'assets/thumbs/decorados/122m2/living-06.webp' },
-    { id:176, type:'image', category:'decorados', subCategory:'dec-122', title:'Living',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/living-07.webp', thumb:'assets/thumbs/decorados/122m2/living-07.webp' },
-    { id:177, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',                subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/cozinha-01.webp', thumb:'assets/thumbs/decorados/122m2/cozinha-01.webp' },
-    { id:178, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',                subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/cozinha-02.webp', thumb:'assets/thumbs/decorados/122m2/cozinha-02.webp' },
-    { id:179, type:'image', category:'decorados', subCategory:'dec-122', title:'Cozinha',                subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/cozinha-03.webp', thumb:'assets/thumbs/decorados/122m2/cozinha-03.webp' },
-    { id:180, type:'image', category:'decorados', subCategory:'dec-122', title:'Área de Serviço',        subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/servico-01.webp', thumb:'assets/thumbs/decorados/122m2/servico-01.webp' },
-    { id:181, type:'image', category:'decorados', subCategory:'dec-122', title:'Área de Serviço',        subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/servico-02.webp', thumb:'assets/thumbs/decorados/122m2/servico-02.webp' },
-    { id:182, type:'image', category:'decorados', subCategory:'dec-122', title:'Lavabo',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/lavabo-01.webp', thumb:'assets/thumbs/decorados/122m2/lavabo-01.webp' },
-    { id:183, type:'image', category:'decorados', subCategory:'dec-122', title:'Lavabo',                 subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/lavabo-02.webp', thumb:'assets/thumbs/decorados/122m2/lavabo-02.webp' },
-    { id:184, type:'image', category:'decorados', subCategory:'dec-122', title:'Circulação',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/circulacao-01.webp', thumb:'assets/thumbs/decorados/122m2/circulacao-01.webp' },
-    { id:185, type:'image', category:'decorados', subCategory:'dec-122', title:'Circulação',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/circulacao-02.webp', thumb:'assets/thumbs/decorados/122m2/circulacao-02.webp' },
-    { id:186, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo · opção de layout', src:'assets/decorados/122m2/suite-master-opcao.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-opcao.webp' },
-    { id:187, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-master-01.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-01.webp' },
-    { id:188, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-master-02.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-02.webp' },
-    { id:189, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Master',           subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-master-03.webp', thumb:'assets/thumbs/decorados/122m2/suite-master-03.webp' },
-    { id:190, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Master',  subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-master-01.webp', thumb:'assets/thumbs/decorados/122m2/banho-master-01.webp' },
-    { id:191, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Master',  subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-master-02.webp', thumb:'assets/thumbs/decorados/122m2/banho-master-02.webp' },
-    { id:192, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-01.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-01.webp' },
-    { id:193, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-02.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-02.webp' },
-    { id:194, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-03.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-03.webp' },
-    { id:195, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Filho',            subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-filho-04.webp', thumb:'assets/thumbs/decorados/122m2/suite-filho-04.webp' },
-    { id:196, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Filho',   subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-filho-01.webp', thumb:'assets/thumbs/decorados/122m2/banho-filho-01.webp' },
-    { id:197, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Filho',   subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-filho-02.webp', thumb:'assets/thumbs/decorados/122m2/banho-filho-02.webp' },
-    { id:198, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-01.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-01.webp' },
-    { id:199, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-02.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-02.webp' },
-    { id:200, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-03.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-03.webp' },
-    { id:201, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-04.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-04.webp' },
-    { id:202, type:'image', category:'decorados', subCategory:'dec-122', title:'Suíte Bebê',             subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/suite-bebe-05.webp', thumb:'assets/thumbs/decorados/122m2/suite-bebe-05.webp' },
-    { id:203, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Bebê',    subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-bebe-01.webp', thumb:'assets/thumbs/decorados/122m2/banho-bebe-01.webp' },
-    { id:204, type:'image', category:'decorados', subCategory:'dec-122', title:'Banho da Suíte Bebê',    subtitle:'122,89 m² · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/decorados/122m2/banho-bebe-02.webp', thumb:'assets/thumbs/decorados/122m2/banho-bebe-02.webp' },
-
-    // ═══ PLANTAS › APARTAMENTOS ══════════════════════════════════
-    // Uma aba por tipologia, em ordem de área. 75,80 e 122,89 m² têm também a
-    // planta do decorado logo depois da planta padrão.
-    { id:300, type:'cobertura-plan', category:'plantas', subCategory:'pl-aptos',
-      title:'Apartamentos', subtitle:'Plantas humanizadas',
-      badge:'Planta',
-      hint:'7 tipologias — alterne nas abas · toque para ampliar',
-      notice:'Plantas humanizadas — imagens meramente ilustrativas.',
-      floors:[
-        { label:'56,70 m²',            note:'2 suítes borboleta · final 7 · 18 unidades',                            src:'assets/plantas/apto-56m2.webp', thumb:'assets/thumbs/plantas/apto-56m2.webp' },
-        { label:'58,33 m²',            note:'2 quartos sendo uma suíte · finais 3 e 4 · 36 unidades',                src:'assets/plantas/apto-58m2.webp', thumb:'assets/thumbs/plantas/apto-58m2.webp' },
-        { label:'59,56 m²',            note:'2 suítes borboleta · final 8 · 18 unidades',                            src:'assets/plantas/apto-59m2.webp', thumb:'assets/thumbs/plantas/apto-59m2.webp' },
-        { label:'75,80 m²',            note:'2 suítes + lavabo · finais 5 e 6 · 44 unidades',                        src:'assets/plantas/apto-75m2.webp', thumb:'assets/thumbs/plantas/apto-75m2.webp' },
-        { label:'75,80 m² Decorado',   note:'Decorado Beatriz Alvarenga · 2 suítes + lavabo',                        src:'assets/plantas/apto-75m2-decorado.webp', thumb:'assets/thumbs/plantas/apto-75m2-decorado.webp' },
-        { label:'114,68 m²',           note:'3 suítes + lavabo · final 4 · 5 unidades',                              src:'assets/plantas/apto-114m2.webp', thumb:'assets/thumbs/plantas/apto-114m2.webp' },
-        { label:'119,05 m²',           note:'3 suítes + lavabo · final 3 · 5 unidades',                              src:'assets/plantas/apto-119m2.webp', thumb:'assets/thumbs/plantas/apto-119m2.webp' },
-        { label:'122,89 m²',           note:'3 suítes + lavabo + churrasqueira + elevador privativo · finais 1 e 2 · 46 unidades', src:'assets/plantas/apto-122m2.webp', thumb:'assets/thumbs/plantas/apto-122m2.webp' },
-        { label:'122,89 m² Decorado',  note:'Decorado Mariela Romano · 3 suítes + lavabo + churrasqueira + elevador privativo', src:'assets/plantas/apto-122m2-decorado.webp', thumb:'assets/thumbs/plantas/apto-122m2-decorado.webp' },
-    ]},
-
-    // ═══ PLANTAS › GARDENS ════════════════════════════════════════
-    // Unidades do 4º pavimento com piscina privativa. No desenho, o GARDEN 0N é o
-    // final N+1 (GARDEN 08 = final 1). Os finais 1-2 e 5-6 são espelhados e têm a
-    // mesma área, então cada par mostra uma planta só.
-    { id:310, type:'cobertura-plan', category:'plantas', subCategory:'pl-gardens',
-      title:'Gardens', subtitle:'Plantas humanizadas',
-      badge:'Planta',
-      hint:'6 plantas — alterne nas abas · toque para ampliar',
-      notice:'Plantas humanizadas — imagens meramente ilustrativas.',
-      floors:[
-        { label:'80,73 m²',            note:'2 suítes (planta borboleta) · final 7 · 1 unidade',                     src:'assets/plantas/garden-80m2.webp', thumb:'assets/thumbs/plantas/garden-80m2.webp' },
-        { label:'90,25 m²',            note:'2 quartos sendo 1 suíte · final 4 · 1 unidade',                         src:'assets/plantas/garden-90-25m2.webp', thumb:'assets/thumbs/plantas/garden-90-25m2.webp' },
-        { label:'90,43 m²',            note:'2 quartos sendo 1 suíte · final 3 · 1 unidade',                         src:'assets/plantas/garden-90-43m2.webp', thumb:'assets/thumbs/plantas/garden-90-43m2.webp' },
-        { label:'94,67 m²',            note:'2 suítes (planta borboleta) · final 8 · 1 unidade',                     src:'assets/plantas/garden-94m2.webp', thumb:'assets/thumbs/plantas/garden-94m2.webp' },
-        { label:'111,92 m²',           note:'2 suítes + lavabo · finais 5 e 6 · 2 unidades',                         src:'assets/plantas/garden-111m2.webp', thumb:'assets/thumbs/plantas/garden-111m2.webp' },
-        { label:'183,18 m²',           note:'3 suítes + lavabo + churrasqueira + elevador privativo · finais 1 e 2 · 2 unidades', src:'assets/plantas/garden-183m2.webp', thumb:'assets/thumbs/plantas/garden-183m2.webp' },
-    ]},
-
-    // ═══ PLANTAS › TÉRREO, PRAÇA E ROOFTOP ════════════════════════
-    { id:320, type:'cobertura-plan', category:'plantas', subCategory:'pl-comuns',
-      title:'Térreo, Praça e Rooftop', subtitle:'Plantas humanizadas',
-      badge:'Planta',
-      hint:'3 plantas — alterne nas abas · toque para ampliar',
-      notice:'Plantas humanizadas — imagens meramente ilustrativas.',
-      floors:[
-        { label:'Térreo',              note:'Lobby, marketplace, espaço beleza, delivery e jardim urbano',           src:'assets/plantas/terreo.webp', thumb:'assets/thumbs/plantas/terreo.webp' },
-        { label:'Praça 23º andar',     note:'Wine bar, coworking mirante, lounge gourmet e espelho d’água',          src:'assets/plantas/praca.webp', thumb:'assets/thumbs/plantas/praca.webp' },
-        { label:'Lazer no Rooftop',    note:'Piscina, gourmet, salão de festas, academia e spa',                     src:'assets/plantas/rooftop.webp', thumb:'assets/thumbs/plantas/rooftop.webp' },
-    ]},
-
-    // ═══ PLANTAS › SUBSOLOS E GARAGENS ════════════════════════════
-    { id:330, type:'cobertura-plan', category:'plantas', subCategory:'pl-garagem',
-      title:'Subsolos e Garagens', subtitle:'Plantas humanizadas',
-      badge:'Planta',
-      hint:'5 plantas — alterne nas abas · toque para ampliar',
-      notice:'Plantas humanizadas — imagens meramente ilustrativas.',
-      floors:[
-        { label:'Subsolo 01', note:'Vagas e escaninhos', src:'assets/plantas/subsolo-01.webp', thumb:'assets/thumbs/plantas/subsolo-01.webp' },
-        { label:'Subsolo 02', note:'Vagas e escaninhos', src:'assets/plantas/subsolo-02.webp', thumb:'assets/thumbs/plantas/subsolo-02.webp' },
-        { label:'Garagem 01', note:'Vagas e escaninhos', src:'assets/plantas/garagem-01.webp', thumb:'assets/thumbs/plantas/garagem-01.webp' },
-        { label:'Garagem 02', note:'Vagas e escaninhos', src:'assets/plantas/garagem-02.webp', thumb:'assets/thumbs/plantas/garagem-02.webp' },
-        { label:'Garagem 03', note:'Vagas e escaninhos', src:'assets/plantas/garagem-03.webp', thumb:'assets/thumbs/plantas/garagem-03.webp' },
-    ]},
-  ],
+      // ═══ PLANTAS › PAVIMENTOS ════════════════════════════════
+      P('pl-pavimentos','terreo','Térreo','Implantação'),
+      P('pl-pavimentos','lazer-1','Lazer 1','Pavimento de lazer'),
+      P('pl-pavimentos','lazer-2','Lazer 2','Pavimento de lazer'),
+      P('pl-pavimentos','pavimento-tipo','Pavimento Tipo','Planta humanizada'),
+    ];
+  })(),
 };
 
 // ================================================================
 // ENGINE
 // ================================================================
 const st = {
-  cat:    'all',
-  sub:    null,
-  lbItems: [],
-  lbIdx:   -1,
+  cat: null, sub: null,
+  view: 'cinema',          // 'cinema' | 'mosaic'  (plantas usam sempre 'plans')
+  items: [],               // itens da categoria atual
+  idx: 0,                  // índice no palco / na lista de plantas
+  layer: 0,                // camada do palco em primeiro plano (0|1)
+  lbItems: [], lbIdx: -1,
 };
 
 const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
 
-const elFilterMain    = $('filter-main');
-const elFilterSub     = $('filter-sub');
-const elFilterSubIn   = $('filter-sub-inner');
-const elGrid          = $('g-grid');
-const elEmpty         = $('g-empty');
-const elLightbox      = $('lightbox');
-const elLbImg         = $('lb-img');
-const elLbTitle       = $('lb-title');
-const elLbSub         = $('lb-sub');
-const elLbCounter     = $('lb-counter');
-const elLbNotice      = $('lb-notice');
-const elLbPrev        = $('lb-prev');
-const elLbNext        = $('lb-next');
+const elNav = $('nav'), elSubnav = $('subnav');
+const elStage = $('stage'), elStrip = $('strip'), elMosaic = $('mosaic');
+const elPlanImg = $('plan-img'), elPlanList = $('plan-list'), elPlanTag = $('plan-tag');
+const elLightbox = $('lightbox'), elLbImg = $('lb-img');
+const elLbTitle = $('lb-title'), elLbSub = $('lb-sub'), elLbCounter = $('lb-counter'), elLbNotice = $('lb-notice');
+const elLbPrev = $('lb-prev'), elLbNext = $('lb-next');
+const views = { cinema: $('view-cinema'), mosaic: $('view-mosaic'), plans: $('view-plans') };
+const layers = [$('layer-a'), $('layer-b')];
 
-// ── modo: 'imagens' | 'plantas' | 'all' ──────────────────────────
+// ── modo (?mode=imagens | plantas | all) ─────────────────────────
 const MODE = (() => {
   try {
     const m = new URLSearchParams(window.location.search).get('mode') || 'all';
-    return ['all','imagens','plantas'].includes(m) ? m : 'all';
-  } catch(_) { return 'all'; }
+    return ['all', 'imagens', 'plantas'].includes(m) ? m : 'all';
+  } catch (_) { return 'all'; }
 })();
 
-// Categorias exibidas no filtro principal conforme modo
+function getCat(id) { return GALLERY_CONFIG.categories.find(c => c.id === id); }
+function getSubLabel(catId, subId) {
+  const cat = getCat(catId);
+  const s = cat && cat.subs && cat.subs.find(s => s.id === subId);
+  return s ? s.label : '';
+}
+
+// No modo plantas, as subs de 'plantas' viram o menu principal.
 const DISPLAY_CATS = (() => {
-  // No modo plantas as sub-categorias de 'plantas' viram o filtro principal.
   if (MODE === 'plantas') return getCat('plantas').subs.map(s => ({ id: s.id, label: s.label }));
   if (MODE === 'imagens') return GALLERY_CONFIG.categories.filter(c => c.id !== 'plantas');
   return GALLERY_CONFIG.categories;
 })();
 
-// ── helpers ──────────────────────────────────────────────────────
-function getCat(id) { return GALLERY_CONFIG.categories.find(c => c.id === id); }
-function getSubLabel(catId, subId) {
-  const cat = getCat(catId);
-  if (!cat || !cat.subs) return '';
-  const s = cat.subs.find(s => s.id === subId);
-  return s ? s.label : '';
-}
+const inPlans = () => MODE === 'plantas' || st.cat === 'plantas';
 
-// ── filters ──────────────────────────────────────────────────────
-function renderMainFilters() {
-  elFilterMain.innerHTML = '';
-  DISPLAY_CATS.forEach(cat => {
-    const b = document.createElement('button');
-    b.className = 'f-btn' + (cat.id === st.cat ? ' active' : '');
-    b.textContent = cat.label;
-    b.addEventListener('click', () => {
-      if (cat.id === st.cat) return;
-      st.cat = cat.id;
-      // Se a categoria tem sub-filtros, pré-seleciona o primeiro
-      st.sub = (cat.subs && cat.subs.length) ? cat.subs[0].id : null;
-      renderMainFilters(); renderSubFilters(); renderGallery();
-    });
-    elFilterMain.appendChild(b);
-  });
-}
-
-function renderSubFilters() {
-  // No modo plantas o filtro principal já é a tipologia — sem sub-filtro
-  if (MODE === 'plantas') { elFilterSub.classList.remove('open'); return; }
-  const cat = getCat(st.cat);
-  if (cat && cat.subs && cat.subs.length) {
-    elFilterSubIn.innerHTML = '';
-    const addSub = (id, label) => {
-      const b = document.createElement('button');
-      b.className = 'sf-btn' + (st.sub === id ? ' active' : '');
-      b.textContent = label;
-      b.addEventListener('click', () => {
-        if (st.sub === id) return;
-        st.sub = id;
-        renderSubFilters(); renderGallery();
-      });
-      elFilterSubIn.appendChild(b);
-    };
-    cat.subs.forEach(s => addSub(s.id, s.label));
-    elFilterSub.classList.add('open');
-  } else {
-    elFilterSub.classList.remove('open');
-  }
-}
-
-// ── gallery ──────────────────────────────────────────────────────
 function filteredItems() {
   return GALLERY_CONFIG.items.filter(item => {
-    // Filtro de modo
-    if (MODE === 'plantas' && item.category !== 'plantas') return false;
+    if (MODE === 'plantas') return item.category === 'plantas' && item.subCategory === st.cat;
     if (MODE === 'imagens' && item.category === 'plantas') return false;
-
-    // Filtro de categoria
-    if (MODE === 'plantas') {
-      if (item.subCategory !== st.cat) return false;
-    } else {
-      if (st.cat && item.category !== st.cat) return false;
-      if (st.sub && item.subCategory !== st.sub) return false;
-    }
+    if (item.category !== st.cat) return false;
+    if (st.sub && item.subCategory !== st.sub) return false;
     return true;
   });
 }
 
-function renderGallery() {
-  const items = filteredItems();
-  const existing = elGrid.querySelectorAll('.g-card');
+// ── navegação (trilho) ───────────────────────────────────────────
+function buildNav() {
+  elNav.innerHTML = '';
+  DISPLAY_CATS.forEach((cat, i) => {
+    const b = document.createElement('button');
+    b.className = 'nv';
+    b.dataset.id = cat.id;
+    b.innerHTML = `<i>${pad(i + 1)}</i><span>${cat.label}</span>`;
+    b.addEventListener('click', () => selectCat(cat.id));
+    elNav.appendChild(b);
+  });
+}
 
-  const doRender = () => {
-    elGrid.innerHTML = '';
-    elGrid.classList.toggle('plantas-mode', MODE === 'plantas');
-    elEmpty.classList.remove('show');
-    st.lbItems = items.filter(i => i.type === 'image');
-    if (!items.length) { elEmpty.classList.add('show'); return; }
-    items.forEach((item, i) => {
-      const card = item.type === 'cobertura-plan'
-        ? buildCobCard(item)
-        : buildImgCard(item);
-      card.style.animationDelay = Math.min(i * 0.04, 0.5) + 's';
-      elGrid.appendChild(card);
+function syncNav() {
+  elNav.querySelectorAll('.nv').forEach(b => {
+    const on = b.dataset.id === st.cat;
+    b.classList.toggle('on', on);
+    if (on && b.scrollIntoView) {            // no celular a barra rola de lado
+      const r = elNav.getBoundingClientRect(), br = b.getBoundingClientRect();
+      if (elNav.scrollWidth > elNav.clientWidth) elNav.scrollTo({ left: elNav.scrollLeft + br.left - r.left - 12, behavior: 'smooth' });
+    }
+  });
+  elSubnav.innerHTML = '';
+  const cat = getCat(st.cat);
+  if (MODE !== 'plantas' && cat && cat.subs) {
+    cat.subs.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'nvs' + (st.sub === s.id ? ' on' : '');
+      b.textContent = s.label;
+      b.addEventListener('click', () => { if (st.sub !== s.id) { st.sub = s.id; render(); } });
+      elSubnav.appendChild(b);
     });
-  };
-
-  if (existing.length) {
-    existing.forEach(c => { c.style.animation = 'cardOut 0.18s ease forwards'; });
-    setTimeout(doRender, 165);
-  } else {
-    doRender();
   }
 }
 
-// inject cardOut keyframe once
-(function () {
-  const s = document.createElement('style');
-  s.textContent = '@keyframes cardOut{to{opacity:0;transform:scale(0.97)}}';
-  document.head.appendChild(s);
-}());
-
-function buildImgCard(item) {
-  const card = document.createElement('div');
-  card.className = 'g-card' + (item.isPlant ? ' is-plant' : '');
-
-  const img = document.createElement('img');
-  img.src = item.thumb || item.src;
-  img.alt = item.title;
-  img.loading = 'lazy';
-  img.decoding = 'async';
-  img.addEventListener('load',  () => card.classList.add('loaded'));
-  img.addEventListener('error', () => card.classList.add('loaded'));
-  if (img.complete) card.classList.add('loaded');
-
-  const ov = document.createElement('div');
-  ov.className = 'card-overlay';
-  ov.innerHTML = `<div class="card-title">${item.title}</div>` +
-    (item.subtitle ? `<div class="card-sub">${item.subtitle}</div>` :
-     item.subCategory ? `<div class="card-sub">${getSubLabel(item.category, item.subCategory)}</div>` : '');
-
-  const zoom = document.createElement('div');
-  zoom.className = 'card-zoom';
-  zoom.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>`;
-
-  card.appendChild(img);
-  card.appendChild(ov);
-  card.appendChild(zoom);
-  card.addEventListener('click', () => openLb(item));
-  return card;
+function selectCat(id) {
+  if (id === st.cat) return;
+  st.cat = id;
+  const cat = getCat(id);
+  st.sub = (MODE !== 'plantas' && cat && cat.subs && cat.subs.length) ? cat.subs[0].id : null;
+  render();
 }
 
-function buildCobCard(item) {
-  const card = document.createElement('div');
-  card.className = 'g-card cob-card';
+// ── render geral ─────────────────────────────────────────────────
+function render() {
+  st.items = filteredItems();
+  st.idx = 0;
+  st.lbItems = st.items;                      // o lightbox percorre o que está na tela
 
-  // Header
-  const hdr = document.createElement('div');
-  hdr.className = 'cob-header';
+  syncNav();
 
-  const tg = document.createElement('div');
-  tg.innerHTML = `<div class="cob-badge">${item.badge || 'Planta'}</div>
-    <div class="cob-name">${item.title}</div>
-    ${item.area ? `<div class="cob-area">${item.area}</div>` : ''}
-    ${item.subtitle ? `<div class="cob-sub">${item.subtitle}</div>` : ''}
-    <div class="cob-note"></div>`;
+  const cat = DISPLAY_CATS.find(c => c.id === st.cat) || {};
+  const subLabel = (MODE !== 'plantas' && st.sub) ? getSubLabel(st.cat, st.sub) : '';
+  $('tb-cat').textContent = subLabel ? `${cat.label} · ${subLabel}` : (cat.label || '');
+  $('tb-count').textContent = pad(st.items.length) + (inPlans() ? ' plantas' : ' imagens');
+  $('seg').style.display = inPlans() ? 'none' : '';
 
-  const tabs = document.createElement('div');
-  tabs.className = 'floor-tabs';
+  const which = !st.items.length ? 'none' : inPlans() ? 'plans' : st.view;
+  Object.keys(views).forEach(k => views[k].classList.toggle('show', k === which));
+  $('g-empty').classList.toggle('show', which === 'none');
+  $('seg-cinema').classList.toggle('on', st.view === 'cinema');
+  $('seg-mosaic').classList.toggle('on', st.view === 'mosaic');
 
-  hdr.appendChild(tg);
-  hdr.appendChild(tabs);
+  if (which === 'cinema') buildCinema();
+  else if (which === 'mosaic') buildMosaic();
+  else if (which === 'plans') buildPlans();
+}
 
-  // Body
-  const body = document.createElement('div');
-  body.className = 'cob-body';
+// ── VISTA 1 · CINEMA ─────────────────────────────────────────────
+const imgCache = {};
+function preload(src) {
+  if (!imgCache[src]) { const im = new Image(); im.decoding = 'async'; im.src = src; imgCache[src] = im; }
+  return imgCache[src];
+}
 
-  // skeleton overlay for cob body
-  const skel = document.createElement('div');
-  skel.className = 'floor-skeleton';
-  body.appendChild(skel);
-
-  let loadedCount = 0;
-  item.floors.forEach((floor, fi) => {
-    // tab
-    const tab = document.createElement('button');
-    tab.className = 'floor-tab' + (fi === 0 ? ' active' : '');
-    tab.textContent = floor.label;
-    if (floor.note) tab.title = floor.note;
-    if (fi === 0 && floor.note) tg.querySelector('.cob-note').textContent = floor.note;
-    tab.addEventListener('click', () => {
-      tabs.querySelectorAll('.floor-tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      body.querySelectorAll('.floor-wrap').forEach((w, wi) => w.classList.toggle('active', wi === fi));
-      tg.querySelector('.cob-note').textContent = floor.note || '';
-    });
-    tabs.appendChild(tab);
-
-    // image wrap
-    const wrap = document.createElement('div');
-    wrap.className = 'floor-wrap' + (fi === 0 ? ' active' : '');
-
-    const img = document.createElement('img');
-    img.src = floor.thumb || floor.src;
-    img.alt = floor.label;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.addEventListener('click', () => openLbFloor(item, fi));
-    const onImgLoad = () => {
-      img.classList.add('loaded');
-      loadedCount++;
-      if (loadedCount >= item.floors.length) body.classList.add('loaded');
-    };
-    img.addEventListener('load', onImgLoad);
-    img.addEventListener('error', onImgLoad);
-    if (img.complete) onImgLoad();
-
-    const lbl = document.createElement('div');
-    lbl.className = 'floor-lbl';
-    lbl.textContent = floor.label;
-
-    wrap.appendChild(img);
-    wrap.appendChild(lbl);
-    body.appendChild(wrap);
+function buildCinema() {
+  // fita de miniaturas
+  elStrip.innerHTML = '';
+  st.items.forEach((it, i) => {
+    const t = document.createElement('button');
+    t.className = 'th';
+    t.setAttribute('aria-label', it.title + (it.subtitle ? ' — ' + it.subtitle : ''));
+    t.innerHTML = `<img src="${it.thumb}" alt="" decoding="async">`;
+    t.addEventListener('click', () => showAt(i));
+    elStrip.appendChild(t);
   });
+  $('sc-tot').textContent = pad(st.items.length);
+  layers.forEach(l => l.classList.remove('on'));
+  showAt(0, true);
+}
 
-  // Footer — só a dica de uso; a alternância é pelas abas do cabeçalho.
-  const foot = document.createElement('div');
-  foot.className = 'cob-footer';
+function showAt(i, first) {
+  const n = st.items.length;
+  if (!n) return;
+  i = (i + n) % n;
+  const it = st.items[i];
+  const target = layers[first ? 0 : 1 - st.layer];
 
-  const hint = document.createElement('span');
-  hint.className = 'cob-hint';
-  hint.textContent = item.hint || (item.floors.length + ' pavimentos — alterne nas abas · toque para ampliar');
-  foot.appendChild(hint);
+  // a imagem entra só depois de decodificada → sem piscar
+  const im = preload(it.src);
+  const apply = () => {
+    if (st.items[st.idx] !== it) return;      // o usuário já foi para outra
+    const img = target.querySelector('img');
+    img.src = it.src;
+    target.querySelector('.blur').style.backgroundImage = `url("${it.thumb}")`;
+    target.classList.toggle('contain', !!it.portrait);
+    // reinicia o Ken Burns
+    target.classList.remove('on'); void target.offsetWidth;
+    target.classList.add('on');
+    layers[1 - layers.indexOf(target)].classList.remove('on');
+    st.layer = layers.indexOf(target);
+  };
+  st.idx = i;
+  if (im.complete) apply();
+  else { im.addEventListener('load', apply, { once: true }); im.addEventListener('error', apply, { once: true }); }
 
-  card.appendChild(hdr);
-  card.appendChild(body);
-  card.appendChild(foot);
-  return card;
+  // legenda (reanima)
+  const cap = $('stage-cap');
+  const cat = getCat(it.category);
+  cap.querySelector('.cap-kicker').textContent = (cat ? cat.label : '') + (it.subCategory ? ' · ' + getSubLabel(it.category, it.subCategory) : '');
+  cap.querySelector('.cap-title').textContent = it.title;
+  cap.querySelector('.cap-sub').textContent = it.subtitle || '';
+  cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap');
+
+  // contador + progresso
+  $('sc-cur').textContent = pad(i + 1);
+  $('sc-fill').style.transform = `scaleX(${(i + 1) / n})`;
+
+  // fita
+  const ths = elStrip.children;
+  for (let k = 0; k < ths.length; k++) ths[k].classList.toggle('on', k === i);
+  const t = ths[i];
+  if (t) elStrip.scrollTo({ left: t.offsetLeft - (elStrip.clientWidth - t.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
+
+  preload(st.items[(i + 1) % n].src);
+}
+
+const stageNext = () => showAt(st.idx + 1);
+const stagePrev = () => showAt(st.idx - 1);
+
+// ── VISTA 2 · MOSAICO ────────────────────────────────────────────
+// Blocos de 3 (um destaque 7×2 + dois 5×1 empilhados), alternando o lado;
+// as sobras viram 2 meias-páginas ou 1 faixa inteira — sempre sem buracos.
+function mosaicSizes(n) {
+  const sizes = []; let flip = false, left = n;
+  while (left >= 3) { sizes.push(...(flip ? ['s-sm', 's-big', 's-sm'] : ['s-big', 's-sm', 's-sm'])); flip = !flip; left -= 3; }
+  if (left === 2) sizes.push('s-half', 's-half');
+  if (left === 1) sizes.push('s-full');
+  return sizes;
+}
+function buildMosaic() {
+  elMosaic.innerHTML = '';
+  const sizes = mosaicSizes(st.items.length);
+  st.items.forEach((it, i) => {
+    const t = document.createElement('div');
+    t.className = 'tile ' + sizes[i] + (it.portrait ? ' portrait' : '');
+    t.style.animationDelay = Math.min(i * 0.06, 0.6) + 's';
+    t.innerHTML = `<img src="${it.thumb}" alt="${it.title}" loading="lazy" decoding="async">
+      <span class="tile-n">${pad(i + 1)}</span>
+      <div class="tile-cap"><b>${it.title}</b><small>${it.subtitle}</small></div>`;
+    t.addEventListener('click', () => openLb(it));
+    elMosaic.appendChild(t);
+  });
+  views.mosaic.scrollTop = 0;
+}
+
+// ── VISTA 3 · PLANTAS ────────────────────────────────────────────
+function buildPlans() {
+  elPlanList.innerHTML = '';
+  st.items.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.className = 'pl';
+    b.innerHTML = `<i>${pad(i + 1)}</i><div><b>${it.title}</b><small>${it.subtitle}</small></div>`;
+    b.addEventListener('click', () => showPlan(i));
+    elPlanList.appendChild(b);
+  });
+  showPlan(0);
+}
+function showPlan(i) {
+  st.idx = i;
+  const it = st.items[i];
+  [...elPlanList.children].forEach((b, k) => b.classList.toggle('on', k === i));
+  elPlanImg.classList.remove('in');
+  const im = preload(it.src);
+  const go = () => {
+    if (st.items[st.idx] !== it) return;
+    elPlanImg.src = it.src; elPlanImg.alt = it.title;
+    requestAnimationFrame(() => elPlanImg.classList.add('in'));
+  };
+  setTimeout(() => { if (im.complete) go(); else { im.addEventListener('load', go, { once: true }); im.addEventListener('error', go, { once: true }); } }, 160);
+  elPlanTag.textContent = it.title + ' · ' + it.subtitle;
+  elPlanImg.dataset.i = i;
 }
 
 // ── lightbox ─────────────────────────────────────────────────────
@@ -1437,73 +1032,53 @@ function showLb() {
   elLightbox.classList.add('open');
   document.addEventListener('keydown', onLbKey);
 }
-
 function openLb(item) {
+  st.lbItems = st.items;
   st.lbIdx = st.lbItems.findIndex(i => i.id === item.id);
-  elLbImg.style.display = '';
-  elLbPrev.style.display = '';
-  elLbNext.style.display = '';
+  elLbPrev.style.display = st.lbItems.length > 1 ? '' : 'none';
+  elLbNext.style.display = st.lbItems.length > 1 ? '' : 'none';
   updateLb();
   showLb();
 }
-
-function openLbFloor(item, fi) {
-  elLbImg.style.display = '';
-  elLbPrev.style.display = 'none';
-  elLbNext.style.display = 'none';
-  elLbImg.src = item.floors[fi].src;
-  elLbTitle.textContent = item.title;
-  elLbSub.textContent = item.floors[fi].label + (item.floors[fi].note ? ' · ' + item.floors[fi].note : '');
-  elLbCounter.textContent = '';
-  elLbNotice.textContent = item.notice || 'As plantas pertencem à mesma unidade';
-  showLb();
-}
-
 function closeLb() {
   elLightbox.classList.remove('open');
   document.removeEventListener('keydown', onLbKey);
   if (window._lbResetZoom) window._lbResetZoom();
-  setTimeout(() => {
-    elLbImg.style.display = '';
-    elLbPrev.style.display = '';
-    elLbNext.style.display = '';
-  }, 300);
+  // o palco / lista acompanham a última imagem vista
+  if (st.lbIdx >= 0 && st.lbIdx !== st.idx) {
+    if (inPlans()) showPlan(st.lbIdx);
+    else if (st.view === 'cinema') showAt(st.lbIdx);
+  }
 }
-
 function updateLb(dir) {
   const item = st.lbItems[st.lbIdx];
   if (!item) return;
-
-  // Textos/contador atualizam de imediato
   elLbTitle.textContent = item.title;
-  elLbSub.textContent = item.subtitle || (item.subCategory ? getSubLabel(item.category, item.subCategory) : '');
-  elLbCounter.textContent = (st.lbIdx + 1) + ' / ' + st.lbItems.length;
-  elLbNotice.textContent = '';
+  elLbSub.textContent = item.subtitle || '';
+  elLbCounter.textContent = pad(st.lbIdx + 1) + ' / ' + pad(st.lbItems.length);
+  elLbNotice.textContent = item.isPlant ? 'Planta humanizada · imagem meramente ilustrativa' : 'Imagem meramente ilustrativa';
   elLbPrev.disabled = st.lbIdx === 0;
   elLbNext.disabled = st.lbIdx === st.lbItems.length - 1;
 
   if (st._lbSwapT) clearTimeout(st._lbSwapT);
-  elLbImg.classList.remove('o-next','o-prev','i-next','i-prev','i-fade');
-
+  elLbImg.classList.remove('o-next', 'o-prev', 'i-next', 'i-prev', 'i-fade');
   const swap = () => {
     elLbImg.src = item.src;
     elLbImg.style.opacity = '1';
-    elLbImg.classList.remove('o-next','o-prev');
-    void elLbImg.offsetWidth; // reinicia a animação
+    elLbImg.classList.remove('o-next', 'o-prev');
+    void elLbImg.offsetWidth;
     elLbImg.classList.add(dir === -1 ? 'i-prev' : dir === 1 ? 'i-next' : 'i-fade');
   };
-
   if (dir === 1 || dir === -1) {
-    // fase 1: imagem atual desliza para fora no sentido da navegação
     void elLbImg.offsetWidth;
     elLbImg.classList.add(dir === 1 ? 'o-next' : 'o-prev');
-    st._lbSwapT = setTimeout(swap, 150);   // fase 2: nova entra pelo lado oposto
+    st._lbSwapT = setTimeout(swap, 150);
   } else {
     elLbImg.style.opacity = '0';
-    st._lbSwapT = setTimeout(swap, 110);
+    st._lbSwapT = setTimeout(swap, 90);
   }
+  const nx = st.lbItems[st.lbIdx + 1]; if (nx) preload(nx.src);
 }
-
 function navLb(dir) {
   const ni = st.lbIdx + dir;
   if (ni < 0 || ni >= st.lbItems.length) return;
@@ -1511,41 +1086,53 @@ function navLb(dir) {
   if (window._lbResetZoom) window._lbResetZoom();
   updateLb(dir);
 }
-
 function onLbKey(e) {
-  if (e.key === 'Escape')      closeLb();
-  if (e.key === 'ArrowLeft')   navLb(-1);
-  if (e.key === 'ArrowRight')  navLb(1);
+  if (e.key === 'Escape')     closeLb();
+  if (e.key === 'ArrowLeft')  navLb(-1);
+  if (e.key === 'ArrowRight') navLb(1);
 }
 
-// ── 3DVista close communication ───────────────────────────────────
+// ── 3DVista: fechar a galeria ────────────────────────────────────
 function closeGallery() {
-  if (window.parent !== window) {
-    window.parent.postMessage({ action: 'closeGallery' }, '*');
-  }
+  if (window.parent !== window) window.parent.postMessage({ action: 'closeGallery' }, '*');
 }
 
-// ── init ──────────────────────────────────────────────────────────
+// ── init ─────────────────────────────────────────────────────────
 function init() {
-  // Filtro inicial depende do modo
-  if (MODE === 'plantas') {
-    st.cat = DISPLAY_CATS[0].id;  // primeira tipologia de plantas
-    st.sub = null;
-  } else {
-    st.cat = DISPLAY_CATS[0].id;               // 'fachada'
-    const c0 = getCat(st.cat);
-    st.sub = (c0 && c0.subs && c0.subs.length) ? c0.subs[0].id : null;  // pré-seleciona 1ª sub
-  }
-
-  renderMainFilters();
-  renderSubFilters();
-  renderGallery();
+  $('brand-sub').textContent = MODE === 'plantas' ? 'Plantas' : 'Galeria de Imagens';
+  buildNav();
+  selectCat(DISPLAY_CATS[0].id);
 
   $('btn-close').addEventListener('click', closeGallery);
   $('lb-close').addEventListener('click', closeLb);
   elLbPrev.addEventListener('click', () => navLb(-1));
   elLbNext.addEventListener('click', () => navLb(1));
   $('lb-body').addEventListener('click', e => { if (e.target === $('lb-body')) closeLb(); });
+
+  $('seg-cinema').addEventListener('click', () => { st.view = 'cinema'; render(); });
+  $('seg-mosaic').addEventListener('click', () => { st.view = 'mosaic'; render(); });
+
+  // palco: clique amplia · botões navegam · deslizar troca
+  $('st-prev').addEventListener('click', e => { e.stopPropagation(); stagePrev(); });
+  $('st-next').addEventListener('click', e => { e.stopPropagation(); stageNext(); });
+  elStage.addEventListener('click', () => { const it = st.items[st.idx]; if (it) openLb(it); });
+  let tx = 0, ty = 0;
+  elStage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  elStage.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 45 && Math.abs(dy) < 60) { dx < 0 ? stageNext() : stagePrev(); }
+  }, { passive: true });
+
+  // planta: clique no desenho amplia
+  $('plan-stage').addEventListener('click', () => { const it = st.items[st.idx]; if (it) openLb(it); });
+
+  // teclado fora do lightbox
+  document.addEventListener('keydown', e => {
+    if (elLightbox.classList.contains('open')) return;
+    const cinema = views.cinema.classList.contains('show'), plans = views.plans.classList.contains('show');
+    if (e.key === 'ArrowRight') { cinema ? stageNext() : plans && showPlan((st.idx + 1) % st.items.length); }
+    if (e.key === 'ArrowLeft')  { cinema ? stagePrev() : plans && showPlan((st.idx - 1 + st.items.length) % st.items.length); }
+  });
 }
 
 // ── zoom + pan in lightbox ───────────────────────────────────────
@@ -1689,7 +1276,7 @@ function init() {
   applyTransform(false);
 }());
 
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
 </html>
